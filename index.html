@@ -20,7 +20,10 @@
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
     .card{background:var(--card);border:1px solid #222a3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
     .card:hover{transform:translateY(-3px);border-color:#3b4b6b}
-    .card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1e2636}
+    .poster-box{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--grad,linear-gradient(135deg,#1d2940,#0c111b));display:flex;align-items:center;justify-content:center}
+    .poster-box .fallback-label{font-weight:800;letter-spacing:2px;font-size:1.1rem;color:#eef2f7;text-align:center;padding:12px}
+    .poster-box img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
+    .poster-box img.hidden{display:none}
     .card .p{padding:12px}
     .title{font-weight:700}
     .meta{color:var(--muted);font-size:.82rem;margin-top:4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -75,22 +78,13 @@
   </div>
 </div>
 <script>
-const posterSvg = (label, c1, c2) =>
-  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-      <rect width="400" height="600" fill="url(#g)"/>
-      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#eef2f7" font-family="system-ui,sans-serif" font-size="34" font-weight="700" letter-spacing="3">${label}</text>
-    </svg>`
-  );
-
 const items = [
-  { id:"dune-part-two", title:"Dune: Part Two", poster:"dune-part-two.jpg", fallback:posterSvg("DUNE 2","#2b1d12","#120c08"), type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/Way9Dexny3w"}] },
-  { id:"oppenheimer", title:"Oppenheimer", poster:"oppenheimer.jpg", fallback:posterSvg("OPPENHEIMER","#331a12","#140b08"), type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/uYPbbksJxIg"}] },
-  { id:"the-batman", title:"The Batman", poster:"batman.jpg", fallback:posterSvg("BATMAN","#1b1424","#0c0912"), type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4"}] },
-  { id:"severance", title:"Severance", poster:"severance.jpg", fallback:posterSvg("SEVERANCE","#122a33","#091418"), type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/xEQP4v3sJET"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/xEQP4v3sJET"}] },
-  { id:"the-last-of-us", title:"The Last of Us", poster:"tlou.jpg", fallback:posterSvg("TLOU","#182b1d","#0b140d"), type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/uLtkt8BonwM"}] },
-  { id:"shogun", title:"Shōgun", poster:"shogun.jpg", fallback:posterSvg("SHOGUN","#38141c","#17080c"), type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF"}] }
+  { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/Way9Dexny3w"}] },
+  { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/uYPbbksJxIg"}] },
+  { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4"}] },
+  { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/xEQP4v3sJET"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/xEQP4v3sJET"}] },
+  { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/uLtkt8BonwM"}] },
+  { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF"}] }
 ];
 
 const WATCH_KEY = "filmkarnavali_watched_v1";
@@ -130,51 +124,3 @@ function render(){
   if (!list.length) {
     grid.innerHTML = `<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>`;
     return;
-  }
-
-  grid.innerHTML = list.map(it => {
-    const done = getWatchedCount(it);
-    const total = it.episodes.length;
-    const statusText = done > 0 ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
-    return `
-      <div class="card" onclick="openItem('${it.id}')">
-        <img src="${it.poster}" alt="${it.title}" data-fallback="${it.fallback}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
-        <div class="p">
-          <div class="title">${it.title}</div>
-          <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${statusText}</div>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-function renderEpisodes(item, activeEpId){
-  const itemWatched = watched[item.id] || {};
-  epsEl.innerHTML = "";
-  item.episodes.forEach(ep => {
-    const b = document.createElement("button");
-    b.type = "button";
-    const isWatched = Boolean(itemWatched[ep.id]);
-    b.textContent = isWatched ? `${ep.label} ✓` : ep.label;
-    if (ep.id === activeEpId) b.classList.add("active");
-    if (isWatched) b.classList.add("watched");
-    b.onclick = () => selectEpisode(item, ep.id);
-    epsEl.appendChild(b);
-  });
-}
-
-function selectEpisode(item, epId){
-  const ep = item.episodes.find(e => e.id === epId) || item.episodes[0];
-  if (!ep) return;
-  player.src = ep.url;
-  watched[item.id] = { ...(watched[item.id] || {}), [ep.id]: true };
-  localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
-  renderEpisodes(item, ep.id);
-  render();
-}
-
-window.openItem = (id) => {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
-  document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
-  const itemWatched = watched[it.id] || {};
