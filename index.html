@@ -25,8 +25,8 @@
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
     .card{background:var(--card);border:1px solid #222a3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
     .card:hover{transform:translateY(-3px);border-color:#3b4b6b}
-    .poster-box{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--grad,linear-gradient(135deg,#1d2940,#0c111b));display:flex;align-items:center;justify-content:center}
-    .poster-box .fallback-label{font-weight:800;letter-spacing:2px;font-size:1.1rem;color:#eef2f7;text-align:center;padding:12px}
+    .poster-box{position:relative;aspect-ratio:2/3;overflow:hidden;background:#1d2940;display:flex;align-items:center;justify-content:center}
+    .poster-box .fallback-label{font-weight:800;letter-spacing:2px;font-size:1.05rem;color:#eef2f7;text-align:center;padding:12px}
     .poster-box img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
     .poster-box img.hidden{display:none}
     .card .p{padding:12px}
@@ -37,88 +37,8 @@
     .modal.open{display:flex}
     .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
     iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
-    .eps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .eps{display:flex;gap:8px;flex-wrap:wrap}
     button,.ext-btn{background:#1f2738;color:var(--text);border:1px solid #323f59;padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
     button.active{background:var(--accent);border-color:var(--accent)}
     button.watched{border-color:rgba(34,197,94,.65)}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-    .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
-    .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-    .empty{color:var(--muted);padding:32px 0;text-align:center}
-    .no-embed{padding:24px;text-align:center;color:var(--muted);background:#0d111a;border-radius:10px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-  </style>
-</head>
-<body>
-<header>
-  <a class="logo" href="./">
-    <svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M50 10 L20 38 L80 38 Z" fill="#e50914"/>
-      <path d="M50 10 L35 38 L65 38 Z" fill="#facc15"/>
-      <rect x="24" y="38" width="52" height="18" rx="4" fill="#141a26" stroke="#e50914" stroke-width="2.5"/>
-      <circle cx="38" cy="47" r="4" fill="#facc15"/>
-      <circle cx="62" cy="47" r="4" fill="#facc15"/>
-      <path d="M14 66 Q50 52 86 66 Q76 88 50 82 Q24 88 14 66 Z" fill="#0b0e14" stroke="#facc15" stroke-width="2.8"/>
-      <circle cx="28" cy="69" r="3" fill="#eef2f7"/>
-      <circle cx="43" cy="70" r="3" fill="#eef2f7"/>
-      <circle cx="57" cy="70" r="3" fill="#eef2f7"/>
-      <circle cx="72" cy="69" r="3" fill="#eef2f7"/>
-    </svg>
-    <div class="logo-text">
-      <div class="logo-title">Film<span>Karnavalı</span></div>
-      <div class="logo-sub">Film &amp; Dizi Dünyası</div>
-    </div>
-  </a>
-  <input id="q" type="search" placeholder="Film, dizi veya tür ara...">
-</header>
-<main>
-  <div class="toolbar">
-    <div class="filters" id="typeFilters">
-      <button class="chip active" data-type="all">Tümü</button>
-      <button class="chip" data-type="Film">Filmler</button>
-      <button class="chip" data-type="Dizi">Diziler</button>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <select id="genreSelect"><option value="all">Tüm Türler</option></select>
-      <select id="sortSelect">
-        <option value="default">Sıralama: Varsayılan</option>
-        <option value="imdb">IMDb (Yüksek → Düşük)</option>
-        <option value="year">Yıl (Yeni → Eski)</option>
-      </select>
-    </div>
-  </div>
-  <div class="grid" id="grid"></div>
-</main>
-<div class="modal" id="modal">
-  <div class="box">
-    <div class="top">
-      <div>
-        <strong id="mTitle" style="font-size:1.1rem;"></strong>
-        <div class="sub" id="mMeta"></div>
-      </div>
-      <button id="closeBtn" type="button">Kapat</button>
-    </div>
-    <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    <div class="no-embed" id="noEmbed" style="display:none;">
-      <div>Bu içerik için gömülü video bağlantısı henüz eklenmemiş.</div>
-      <div style="font-size:.85rem;">Sağ alttaki <strong>YouTube'da İzle ↗</strong> butonuyla açabilirsin.</div>
-    </div>
-    <div class="modal-footer">
-      <div class="eps" id="eps" style="margin-top:0;"></div>
-      <a class="ext-btn" id="externalWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
-    </div>
-  </div>
-</div>
-<script>
-const grid = document.getElementById("grid");
-window.addEventListener("error", (e) => {
-  if (grid && !grid.children.length) {
-    grid.innerHTML = '<div class="empty" style="color:#ff6b72;">Script hatası: ' + (e.message || "Bilinmiyor") + '</div>';
-  }
-});
-
-const items = [
-  { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/Way9Dexny3w",watchUrl:"https://www.youtube.com/watch?v=Way9Dexny3w"}] },
-  { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/uYPbbksJxIg",watchUrl:"https://www.youtube.com/watch?v=uYPbbksJxIg"}] },
-  { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4",watchUrl:"https://www.youtube.com/watch?v=mqqft2x_Aa4"}] },
-  { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"}] },
-  { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S0
+    .top{display:flex;justify-content:space-between;align-items:center;gap:
