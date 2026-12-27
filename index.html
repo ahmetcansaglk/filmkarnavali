@@ -122,5 +122,79 @@ function render(){
   if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
 
   if (!list.length) {
-    grid.innerHTML = `<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>`;
+    grid.innerHTML = '<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>';
     return;
+  }
+
+  grid.innerHTML = list.map(it => {
+    const done = getWatchedCount(it);
+    const total = it.episodes.length;
+    const statusText = done > 0 ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+    return `
+      <div class="card" onclick="openItem('${it.id}')">
+        <div class="poster-box" style="--grad:${it.grad}">
+          <span class="fallback-label">${it.label}</span>
+          <img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')">
+        </div>
+        <div class="p">
+          <div class="title">${it.title}</div>
+          <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${statusText}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderEpisodes(item, activeEpId){
+  const itemWatched = watched[item.id] || {};
+  epsEl.innerHTML = "";
+  item.episodes.forEach(ep => {
+    const b = document.createElement("button");
+    b.type = "button";
+    const isWatched = Boolean(itemWatched[ep.id]);
+    b.textContent = isWatched ? `${ep.label} ✓` : ep.label;
+    if (ep.id === activeEpId) b.classList.add("active");
+    if (isWatched) b.classList.add("watched");
+    b.onclick = () => selectEpisode(item, ep.id);
+    epsEl.appendChild(b);
+  });
+}
+
+function selectEpisode(item, epId){
+  const ep = item.episodes.find(e => e.id === epId) || item.episodes[0];
+  if (!ep) return;
+  player.src = ep.url;
+  watched[item.id] = { ...(watched[item.id] || {}), [ep.id]: true };
+  localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
+  renderEpisodes(item, ep.id);
+  render();
+}
+
+window.openItem = (id) => {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
+  document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
+  const itemWatched = watched[it.id] || {};
+  const nextEp = it.episodes.find(e => !itemWatched[e.id]) || it.episodes[0];
+  selectEpisode(it, nextEp.id);
+  modal.classList.add("open");
+};
+
+document.querySelectorAll("#typeFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    activeType = btn.dataset.type;
+    render();
+  };
+});
+genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
+sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
+q.oninput = render;
+document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
+modal.onclick = (e) => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
+
+render();
+</script>
+</body>
+</html>
