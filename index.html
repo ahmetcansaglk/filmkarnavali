@@ -5,38 +5,66 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Film Karnavalı</title>
   <style>
-    :root{--bg:#0b0e14;--card:#141a26;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914}
+    :root{--bg:#0b0e14;--card:#141a26;--card-2:#1b2232;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914;--ok:#22c55e}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-    header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #222a3a;position:sticky;top:0;background:rgba(11,14,20,.9);backdrop-filter:blur(8px)}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid #222a3a;position:sticky;top:0;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);z-index:20}
     .logo{font-weight:800;font-size:1.2rem} .logo span{color:var(--accent)}
-    input{background:#121722;border:1px solid #2a3448;color:var(--text);padding:8px 14px;border-radius:999px;min-width:220px}
+    input,select{background:#121722;border:1px solid #2a3448;color:var(--text);padding:8px 14px;border-radius:999px}
+    input{min-width:220px}
     main{max-width:1200px;margin:24px auto;padding:0 20px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
-    .card{background:var(--card);border:1px solid #222a3a;border-radius:12px;overflow:hidden;cursor:pointer}
+    .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{background:#141a26;color:var(--muted);border:1px solid #263146;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.9rem}
+    .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid #222a3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+    .card:hover{transform:translateY(-3px);border-color:#3b4b6b}
     .card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1e2636}
-    .card .p{padding:10px} .meta{color:var(--muted);font-size:.82rem;margin-top:4px}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .card .p{padding:12px} .title{font-weight:700} .meta{color:var(--muted);font-size:.82rem;margin-top:4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .watched-badge{color:var(--ok);font-weight:600}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
     .modal.open{display:flex}
-    .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:860px;width:100%;padding:20px}
+    .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
     iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
-    .eps{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .eps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
     button{background:#1f2738;color:var(--text);border:1px solid #323f59;padding:8px 12px;border-radius:8px;cursor:pointer}
     button.active{background:var(--accent);border-color:var(--accent)}
-    .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    button.watched{border-color:rgba(34,197,94,.65)}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
+    .empty{color:var(--muted);padding:32px 0;text-align:center}
   </style>
 </head>
 <body>
 <header>
   <div class="logo">Film<span>Karnavalı</span></div>
-  <input id="q" type="search" placeholder="Film veya dizi ara...">
+  <input id="q" type="search" placeholder="Film, dizi veya tür ara...">
 </header>
 <main>
+  <div class="toolbar">
+    <div class="filters" id="typeFilters">
+      <button class="chip active" data-type="all">Tümü</button>
+      <button class="chip" data-type="Film">Filmler</button>
+      <button class="chip" data-type="Dizi">Diziler</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="genreSelect"><option value="all">Tüm Türler</option></select>
+      <select id="sortSelect">
+        <option value="default">Sıralama: Varsayılan</option>
+        <option value="imdb">IMDb (Yüksek → Düşük)</option>
+        <option value="year">Yıl (Yeni → Eski)</option>
+      </select>
+    </div>
+  </div>
   <div class="grid" id="grid"></div>
 </main>
 <div class="modal" id="modal">
   <div class="box">
     <div class="top">
-      <strong id="mTitle"></strong>
+      <div>
+        <strong id="mTitle" style="font-size:1.1rem;"></strong>
+        <div class="sub" id="mMeta"></div>
+      </div>
       <button id="closeBtn">Kapat</button>
     </div>
     <iframe id="player" allowfullscreen></iframe>
@@ -44,55 +72,151 @@
   </div>
 </div>
 <script>
+const posterSvg = (label, c1, c2) =>
+  "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="400" height="600" fill="url(#g)"/>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#eef2f7" font-family="system-ui,sans-serif" font-size="36" font-weight="700" letter-spacing="4">${label}</text>
+    </svg>`
+  );
+
 const items = [
   {
-    title:"Örnek Film", type:"Film", year:2025, imdb:"8.2",
-    poster:"https://via.placeholder.com/400x600/182030/eef2f7?text=FILM",
-    episodes:[{label:"Kaynak 1", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}]
+    id:"ornek-film", title:"Örnek Film", type:"Film", genre:"Bilim Kurgu", year:2025, imdb:8.2,
+    poster: posterSvg("FILM", "#18243b", "#0d121d"),
+    episodes:[{id:"f1", label:"Kaynak 1", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}]
   },
   {
-    title:"Örnek Dizi", type:"Dizi", year:2026, imdb:"8.7",
-    poster:"https://via.placeholder.com/400x600/241620/eef2f7?text=DIZI",
+    id:"ornek-dizi", title:"Örnek Dizi", type:"Dizi", genre:"Dram", year:2026, imdb:8.7,
+    poster: posterSvg("DIZI", "#3b1824", "#160d14"),
     episodes:[
-      {label:"S01E01", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-      {label:"S01E02", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}
+      {id:"s1e1", label:"S01E01", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
+      {id:"s1e2", label:"S01E02", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}
     ]
   }
 ];
+
+const STORAGE_KEY = "filmkarnavali_watched_v1";
+const loadWatched = () => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+};
+const saveWatched = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+let watched = loadWatched();
+let activeType = "all";
+let activeGenre = "all";
+let activeSort = "default";
+let currentItem = null;
+
 const grid = document.getElementById("grid");
 const q = document.getElementById("q");
+const genreSelect = document.getElementById("genreSelect");
+const sortSelect = document.getElementById("sortSelect");
 const modal = document.getElementById("modal");
 const player = document.getElementById("player");
 const epsEl = document.getElementById("eps");
 
+const genres = [...new Set(items.map(i => i.genre).filter(Boolean))];
+genres.forEach(g => {
+  const opt = document.createElement("option");
+  opt.value = g;
+  opt.textContent = g;
+  genreSelect.appendChild(opt);
+});
+
+function getWatchedCount(item){
+  const map = watched[item.id] || {};
+  return item.episodes.filter(ep => map[ep.id]).length;
+}
+
 function render(){
   const term = q.value.toLowerCase().trim();
-  const list = items.filter(i => i.title.toLowerCase().includes(term) || i.type.toLowerCase().includes(term));
-  grid.innerHTML = list.map((it, idx) => `
-    <div class="card" onclick="openItem(${idx})">
-      <img src="${it.poster}" alt="${it.title}">
-      <div class="p"><div>${it.title}</div><div class="meta">${it.type} • ${it.year} • IMDb ${it.imdb}</div></div>
-    </div>`).join("");
+  let list = items.filter(i => {
+    const matchType = activeType === "all" || i.type === activeType;
+    const matchGenre = activeGenre === "all" || i.genre === activeGenre;
+    const matchText = !term ||
+      i.title.toLowerCase().includes(term) ||
+      i.type.toLowerCase().includes(term) ||
+      (i.genre || "").toLowerCase().includes(term);
+    return matchType && matchGenre && matchText;
+  });
+
+  if (activeSort === "imdb") list = [...list].sort((a,b) => b.imdb - a.imdb);
+  if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(it => {
+    const done = getWatchedCount(it);
+    const total = it.episodes.length;
+    const statusText = done > 0 ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+    return `
+      <div class="card" onclick="openItem('${it.id}')">
+        <img src="${it.poster}" alt="${it.title}">
+        <div class="p">
+          <div class="title">${it.title}</div>
+          <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${statusText}</div>
+        </div>
+      </div>`;
+  }).join("");
 }
-window.openItem = (idx) => {
-  const it = items[idx];
-  document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
+
+function renderEpisodes(item, activeEpId){
+  const itemWatched = watched[item.id] || {};
   epsEl.innerHTML = "";
-  it.episodes.forEach((ep, i) => {
+  item.episodes.forEach(ep => {
     const b = document.createElement("button");
-    b.textContent = ep.label;
-    if(i===0){ b.classList.add("active"); player.src = ep.url; }
-    b.onclick = () => {
-      [...epsEl.children].forEach(x=>x.classList.remove("active"));
-      b.classList.add("active");
-      player.src = ep.url;
-    };
+    const isWatched = Boolean(itemWatched[ep.id]);
+    b.textContent = isWatched ? `${ep.label} ✓` : ep.label;
+    if (ep.id === activeEpId) b.classList.add("active");
+    if (isWatched) b.classList.add("watched");
+    b.onclick = () => selectEpisode(item, ep.id);
     epsEl.appendChild(b);
   });
+}
+
+function selectEpisode(item, epId){
+  const ep = item.episodes.find(e => e.id === epId) || item.episodes[0];
+  if (!ep) return;
+  player.src = ep.url;
+  watched[item.id] = { ...(watched[item.id] || {}), [ep.id]: true };
+  saveWatched(watched);
+  renderEpisodes(item, ep.id);
+  render();
+}
+
+window.openItem = (id) => {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  currentItem = it;
+  document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
+  document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
+  const itemWatched = watched[it.id] || {};
+  const nextEp = it.episodes.find(e => !itemWatched[e.id]) || it.episodes[0];
+  selectEpisode(it, nextEp.id);
   modal.classList.add("open");
 };
-document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src=""; };
+
+document.querySelectorAll("#typeFilters .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    activeType = btn.dataset.type;
+    render();
+  };
+});
+
+genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
+sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
 q.oninput = render;
+document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
+modal.onclick = (e) => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
+
 render();
 </script>
 </body>
