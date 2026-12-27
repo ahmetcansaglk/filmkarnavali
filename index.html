@@ -109,15 +109,16 @@
   </div>
 </div>
 <script>
+const grid = document.getElementById("grid");
+window.addEventListener("error", (e) => {
+  if (grid && !grid.children.length) {
+    grid.innerHTML = '<div class="empty" style="color:#ff6b72;">Script hatası: ' + (e.message || "Bilinmiyor") + '</div>';
+  }
+});
+
 const items = [
   { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/Way9Dexny3w",watchUrl:"https://www.youtube.com/watch?v=Way9Dexny3w"}] },
   { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/uYPbbksJxIg",watchUrl:"https://www.youtube.com/watch?v=uYPbbksJxIg"}] },
   { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4",watchUrl:"https://www.youtube.com/watch?v=mqqft2x_Aa4"}] },
   { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"}] },
-  { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"}] },
-  { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF",watchUrl:"https://www.youtube.com/watch?v=H7dZ-dsaaMF"}] },
-  { id:"interstellar", title:"Interstellar", label:"INTERSTELLAR", grad:"linear-gradient(135deg,#1d3557,#090d16)", poster:"interstellar.jpg", type:"Film", genre:"Bilim Kurgu", year:2014, imdb:8.7, episodes:[{id:"inter-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=Interstellar+trailer"}] },
-  { id:"inception", title:"Inception", label:"INCEPTION", grad:"linear-gradient(135deg,#3a2d4d,#0d0b14)", poster:"inception.jpg", type:"Film", genre:"Bilim Kurgu", year:2010, imdb:8.8, episodes:[{id:"inc-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=Inception+trailer"}] },
-  { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, episodes:[{id:"tdk-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=The+Dark+Knight+trailer"}] },
-  { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, episodes:[{id:"bb-s01e01",label:"S01E01",url:"",watchUrl:"https://www.youtube.com/results?search_query=Breaking+Bad+trailer"}] },
-  { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, episodes:[{id:"dark-s01e01",label:"S01E01",url:"",watchUrl:"
+  { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S0
