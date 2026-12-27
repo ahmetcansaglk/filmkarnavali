@@ -33,6 +33,8 @@
     .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
     .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
     .empty{color:var(--muted);padding:32px 0;text-align:center}
+    .hint{color:var(--muted);font-size:.85rem;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .hint input{min-width:260px;padding:6px 12px;font-size:.85rem}
   </style>
 </head>
 <body>
@@ -41,6 +43,11 @@
   <input id="q" type="search" placeholder="Film, dizi veya tür ara...">
 </header>
 <main>
+  <div class="hint">
+    <span>Afişleri otomatik çekmek için TMDB API Key (isteğe bağlı):</span>
+    <input id="tmdbKey" type="password" placeholder="TMDB v3 API Key yapıştır...">
+    <button id="saveKeyBtn" type="button">Kaydet & Yükle</button>
+  </div>
   <div class="toolbar">
     <div class="filters" id="typeFilters">
       <button class="chip active" data-type="all">Tümü</button>
@@ -82,109 +89,57 @@ const posterSvg = (label, c1, c2) =>
   );
 
 const items = [
-  {
-    id: "dune-part-two",
-    title: "Dune: Part Two",
-    type: "Film",
-    genre: "Bilim Kurgu",
-    year: 2024,
-    imdb: 8.5,
-    poster: posterSvg("DUNE 2", "#2b1d12", "#120c08"),
-    episodes: [
-      { id: "d2-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/Way9Dexny3w" }
-    ]
-  },
-  {
-    id: "oppenheimer",
-    title: "Oppenheimer",
-    type: "Film",
-    genre: "Biyografi",
-    year: 2023,
-    imdb: 8.3,
-    poster: posterSvg("OPPENHEIMER", "#331a12", "#140b08"),
-    episodes: [
-      { id: "opp-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/uYPbbksJxIg" }
-    ]
-  },
-  {
-    id: "the-batman",
-    title: "The Batman",
-    type: "Film",
-    genre: "Aksiyon",
-    year: 2022,
-    imdb: 7.8,
-    poster: posterSvg("BATMAN", "#1b1424", "#0c0912"),
-    episodes: [
-      { id: "bat-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/mqqft2x_Aa4" }
-    ]
-  },
-  {
-    id: "severance",
-    title: "Severance",
-    type: "Dizi",
-    genre: "Bilim Kurgu",
-    year: 2025,
-    imdb: 8.7,
-    poster: posterSvg("SEVERANCE", "#122a33", "#091418"),
-    episodes: [
-      { id: "sev-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/xEQP4v3sJET" },
-      { id: "sev-s1e2", label: "S01E02", url: "https://www.youtube.com/embed/xEQP4v3sJET" }
-    ]
-  },
-  {
-    id: "the-last-of-us",
-    title: "The Last of Us",
-    type: "Dizi",
-    genre: "Dram",
-    year: 2025,
-    imdb: 8.7,
-    poster: posterSvg("TLOU", "#182b1d", "#0b140d"),
-    episodes: [
-      { id: "tlou-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/uLtkt8BonwM" },
-      { id: "tlou-s1e2", label: "S01E02", url: "https://www.youtube.com/embed/uLtkt8BonwM" }
-    ]
-  },
-  {
-    id: "shogun",
-    title: "Shōgun",
-    type: "Dizi",
-    genre: "Tarih",
-    year: 2024,
-    imdb: 8.6,
-    poster: posterSvg("SHOGUN", "#38141c", "#17080c"),
-    episodes: [
-      { id: "sho-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/H7dZ-dsaaMF" }
-    ]
-  }
+  { id:"dune-part-two", title:"Dune: Part Two", tmdbType:"movie", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, fallback:posterSvg("DUNE 2","#2b1d12","#120c08"), episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/Way9Dexny3w"}] },
+  { id:"oppenheimer", title:"Oppenheimer", tmdbType:"movie", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, fallback:posterSvg("OPPENHEIMER","#331a12","#140b08"), episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/uYPbbksJxIg"}] },
+  { id:"the-batman", title:"The Batman", tmdbType:"movie", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, fallback:posterSvg("BATMAN","#1b1424","#0c0912"), episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4"}] },
+  { id:"severance", title:"Severance", tmdbType:"tv", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, fallback:posterSvg("SEVERANCE","#122a33","#091418"), episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/xEQP4v3sJET"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/xEQP4v3sJET"}] },
+  { id:"the-last-of-us", title:"The Last of Us", tmdbType:"tv", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, fallback:posterSvg("TLOU","#182b1d","#0b140d"), episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/uLtkt8BonwM"}] },
+  { id:"shogun", title:"Shōgun", tmdbType:"tv", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, fallback:posterSvg("SHOGUN","#38141c","#17080c"), episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF"}] }
 ];
 
-const STORAGE_KEY = "filmkarnavali_watched_v1";
-const loadWatched = () => {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-  catch { return {}; }
-};
-const saveWatched = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+const WATCH_KEY = "filmkarnavali_watched_v1";
+const TMDB_KEY_STORAGE = "filmkarnavali_tmdb_key";
+const POSTER_CACHE_KEY = "filmkarnavali_posters_v1";
 
-let watched = loadWatched();
-let activeType = "all";
-let activeGenre = "all";
-let activeSort = "default";
+const readJson = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(def)); } catch { return def; } };
+let watched = readJson(WATCH_KEY, {});
+let posterCache = readJson(POSTER_CACHE_KEY, {});
+let activeType = "all", activeGenre = "all", activeSort = "default";
 
 const grid = document.getElementById("grid");
 const q = document.getElementById("q");
+const tmdbInput = document.getElementById("tmdbKey");
 const genreSelect = document.getElementById("genreSelect");
 const sortSelect = document.getElementById("sortSelect");
 const modal = document.getElementById("modal");
 const player = document.getElementById("player");
 const epsEl = document.getElementById("eps");
 
-const genres = [...new Set(items.map(i => i.genre).filter(Boolean))];
-genres.forEach(g => {
+tmdbInput.value = localStorage.getItem(TMDB_KEY_STORAGE) || "";
+
+[...new Set(items.map(i => i.genre).filter(Boolean))].forEach(g => {
   const opt = document.createElement("option");
-  opt.value = g;
-  opt.textContent = g;
+  opt.value = g; opt.textContent = g;
   genreSelect.appendChild(opt);
 });
+
+async function fetchTmdbPosters(){
+  const apiKey = (tmdbInput.value || "").trim();
+  if (!apiKey) return;
+  for (const it of items) {
+    if (posterCache[it.id]) continue;
+    try {
+      const url = `https://api.themoviedb.org/3/search/${it.tmdbType}?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(it.title)}&language=tr-TR`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const path = data?.results?.[0]?.poster_path;
+      if (path) posterCache[it.id] = `https://image.tmdb.org/t/p/w500${path}`;
+    } catch {}
+  }
+  localStorage.setItem(POSTER_CACHE_KEY, JSON.stringify(posterCache));
+  render();
+}
 
 function getWatchedCount(item){
   const map = watched[item.id] || {};
@@ -193,31 +148,24 @@ function getWatchedCount(item){
 
 function render(){
   const term = q.value.toLowerCase().trim();
-  let list = items.filter(i => {
-    const matchType = activeType === "all" || i.type === activeType;
-    const matchGenre = activeGenre === "all" || i.genre === activeGenre;
-    const matchText = !term ||
-      i.title.toLowerCase().includes(term) ||
-      i.type.toLowerCase().includes(term) ||
-      (i.genre || "").toLowerCase().includes(term);
-    return matchType && matchGenre && matchText;
-  });
-
+  let list = items.filter(i =>
+    (activeType === "all" || i.type === activeType) &&
+    (activeGenre === "all" || i.genre === activeGenre) &&
+    (!term || i.title.toLowerCase().includes(term) || i.type.toLowerCase().includes(term) || (i.genre || "").toLowerCase().includes(term))
+  );
   if (activeSort === "imdb") list = [...list].sort((a,b) => b.imdb - a.imdb);
   if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
 
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>`;
-    return;
-  }
+  if (!list.length) { grid.innerHTML = `<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>`; return; }
 
   grid.innerHTML = list.map(it => {
     const done = getWatchedCount(it);
     const total = it.episodes.length;
     const statusText = done > 0 ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+    const src = posterCache[it.id] || it.fallback;
     return `
       <div class="card" onclick="openItem('${it.id}')">
-        <img src="${it.poster}" alt="${it.title}">
+        <img src="${src}" alt="${it.title}" onerror="this.onerror=null;this.src='${it.fallback}';">
         <div class="p">
           <div class="title">${it.title}</div>
           <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${statusText}</div>
@@ -245,7 +193,7 @@ function selectEpisode(item, epId){
   if (!ep) return;
   player.src = ep.url;
   watched[item.id] = { ...(watched[item.id] || {}), [ep.id]: true };
-  saveWatched(watched);
+  localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
   renderEpisodes(item, ep.id);
   render();
 }
@@ -261,6 +209,13 @@ window.openItem = (id) => {
   modal.classList.add("open");
 };
 
+document.getElementById("saveKeyBtn").onclick = () => {
+  localStorage.setItem(TMDB_KEY_STORAGE, (tmdbInput.value || "").trim());
+  posterCache = {};
+  localStorage.removeItem(POSTER_CACHE_KEY);
+  fetchTmdbPosters();
+};
+
 document.querySelectorAll("#typeFilters .chip").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
@@ -269,7 +224,6 @@ document.querySelectorAll("#typeFilters .chip").forEach(btn => {
     render();
   };
 });
-
 genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
 sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
 q.oninput = render;
@@ -277,6 +231,7 @@ document.getElementById("closeBtn").onclick = () => { modal.classList.remove("op
 modal.onclick = (e) => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
 
 render();
+fetchTmdbPosters();
 </script>
 </body>
 </html>
