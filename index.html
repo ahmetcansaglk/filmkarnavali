@@ -45,6 +45,7 @@
     .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
     .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
     .empty{color:var(--muted);padding:32px 0;text-align:center}
+    .no-embed{padding:24px;text-align:center;color:var(--muted);background:#0d111a;border-radius:10px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
   </style>
 </head>
 <body>
@@ -97,6 +98,10 @@
       <button id="closeBtn" type="button">Kapat</button>
     </div>
     <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="no-embed" id="noEmbed" style="display:none;">
+      <div>Bu içerik için gömülü video bağlantısı henüz eklenmemiş.</div>
+      <div style="font-size:.85rem;">Sağ alttaki <strong>YouTube'da İzle ↗</strong> butonuyla açabilirsin.</div>
+    </div>
     <div class="modal-footer">
       <div class="eps" id="eps" style="margin-top:0;"></div>
       <a class="ext-btn" id="externalWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
@@ -110,65 +115,9 @@ const items = [
   { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube.com/embed/mqqft2x_Aa4",watchUrl:"https://www.youtube.com/watch?v=mqqft2x_Aa4"}] },
   { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"}] },
   { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"}] },
-  { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF",watchUrl:"https://www.youtube.com/watch?v=H7dZ-dsaaMF"}] }
-];
-const WATCH_KEY = "filmkarnavali_watched_v1";
-let watched = {};
-try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
-let activeType = "all", activeGenre = "all", activeSort = "default";
-const grid = document.getElementById("grid"), q = document.getElementById("q"), genreSelect = document.getElementById("genreSelect"), sortSelect = document.getElementById("sortSelect"), modal = document.getElementById("modal"), player = document.getElementById("player"), epsEl = document.getElementById("eps"), externalWatch = document.getElementById("externalWatch");
-[...new Set(items.map(i => i.genre).filter(Boolean))].forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; genreSelect.appendChild(o); });
-const getWatchedCount = item => item.episodes.filter(ep => (watched[item.id] || {})[ep.id]).length;
-function render(){
-  const term = q.value.toLowerCase().trim();
-  let list = items.filter(i => (activeType === "all" || i.type === activeType) && (activeGenre === "all" || i.genre === activeGenre) && (!term || i.title.toLowerCase().includes(term) || i.type.toLowerCase().includes(term) || (i.genre || "").toLowerCase().includes(term)));
-  if (activeSort === "imdb") list = [...list].sort((a,b) => b.imdb - a.imdb);
-  if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
-  if (!list.length) { grid.innerHTML = '<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>'; return; }
-  grid.innerHTML = list.map(it => {
-    const done = getWatchedCount(it), total = it.episodes.length;
-    const statusText = done > 0 ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
-    return `<div class="card" onclick="openItem('${it.id}')"><div class="poster-box" style="--grad:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${statusText}</div></div></div>`;
-  }).join("");
-}
-function renderEpisodes(item, activeEpId){
-  const itemWatched = watched[item.id] || {};
-  epsEl.innerHTML = "";
-  item.episodes.forEach(ep => {
-    const b = document.createElement("button"); b.type = "button";
-    const isWatched = Boolean(itemWatched[ep.id]);
-    b.textContent = isWatched ? `${ep.label} ✓` : ep.label;
-    if (ep.id === activeEpId) b.classList.add("active");
-    if (isWatched) b.classList.add("watched");
-    b.onclick = () => selectEpisode(item, ep.id);
-    epsEl.appendChild(b);
-  });
-}
-function selectEpisode(item, epId){
-  const ep = item.episodes.find(e => e.id === epId) || item.episodes[0];
-  if (!ep) return;
-  player.src = ep.url;
-  externalWatch.href = ep.watchUrl || ep.url;
-  watched[item.id] = { ...(watched[item.id] || {}), [ep.id]: true };
-  localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
-  renderEpisodes(item, ep.id);
-  render();
-}
-window.openItem = id => {
-  const it = items.find(x => x.id === id); if (!it) return;
-  document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
-  document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
-  const nextEp = it.episodes.find(e => !(watched[it.id] || {})[e.id]) || it.episodes[0];
-  selectEpisode(it, nextEp.id);
-  modal.classList.add("open");
-};
-document.querySelectorAll("#typeFilters .chip").forEach(btn => { btn.onclick = () => { document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active")); btn.classList.add("active"); activeType = btn.dataset.type; render(); }; });
-genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
-sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
-q.oninput = render;
-document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
-modal.onclick = e => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
-render();
-</script>
-</body>
-</html>
+  { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube.com/embed/H7dZ-dsaaMF",watchUrl:"https://www.youtube.com/watch?v=H7dZ-dsaaMF"}] },
+  { id:"interstellar", title:"Interstellar", label:"INTERSTELLAR", grad:"linear-gradient(135deg,#1d3557,#090d16)", poster:"interstellar.jpg", type:"Film", genre:"Bilim Kurgu", year:2014, imdb:8.7, episodes:[{id:"inter-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=Interstellar+trailer"}] },
+  { id:"inception", title:"Inception", label:"INCEPTION", grad:"linear-gradient(135deg,#3a2d4d,#0d0b14)", poster:"inception.jpg", type:"Film", genre:"Bilim Kurgu", year:2010, imdb:8.8, episodes:[{id:"inc-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=Inception+trailer"}] },
+  { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, episodes:[{id:"tdk-1",label:"Fragman",url:"",watchUrl:"https://www.youtube.com/results?search_query=The+Dark+Knight+trailer"}] },
+  { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, episodes:[{id:"bb-s01e01",label:"S01E01",url:"",watchUrl:"https://www.youtube.com/results?search_query=Breaking+Bad+trailer"}] },
+  { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, episodes:[{id:"dark-s01e01",label:"S01E01",url:"",watchUrl:"
