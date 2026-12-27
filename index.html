@@ -77,22 +77,83 @@ const posterSvg = (label, c1, c2) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
       <rect width="400" height="600" fill="url(#g)"/>
-      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#eef2f7" font-family="system-ui,sans-serif" font-size="36" font-weight="700" letter-spacing="4">${label}</text>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#eef2f7" font-family="system-ui,sans-serif" font-size="34" font-weight="700" letter-spacing="3">${label}</text>
     </svg>`
   );
 
 const items = [
   {
-    id:"ornek-film", title:"Örnek Film", type:"Film", genre:"Bilim Kurgu", year:2025, imdb:8.2,
-    poster: posterSvg("FILM", "#18243b", "#0d121d"),
-    episodes:[{id:"f1", label:"Kaynak 1", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}]
+    id: "dune-part-two",
+    title: "Dune: Part Two",
+    type: "Film",
+    genre: "Bilim Kurgu",
+    year: 2024,
+    imdb: 8.5,
+    poster: posterSvg("DUNE 2", "#2b1d12", "#120c08"),
+    episodes: [
+      { id: "d2-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/Way9Dexny3w" }
+    ]
   },
   {
-    id:"ornek-dizi", title:"Örnek Dizi", type:"Dizi", genre:"Dram", year:2026, imdb:8.7,
-    poster: posterSvg("DIZI", "#3b1824", "#160d14"),
-    episodes:[
-      {id:"s1e1", label:"S01E01", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-      {id:"s1e2", label:"S01E02", url:"https://www.youtube.com/embed/dQw4w9WgXcQ"}
+    id: "oppenheimer",
+    title: "Oppenheimer",
+    type: "Film",
+    genre: "Biyografi",
+    year: 2023,
+    imdb: 8.3,
+    poster: posterSvg("OPPENHEIMER", "#331a12", "#140b08"),
+    episodes: [
+      { id: "opp-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/uYPbbksJxIg" }
+    ]
+  },
+  {
+    id: "the-batman",
+    title: "The Batman",
+    type: "Film",
+    genre: "Aksiyon",
+    year: 2022,
+    imdb: 7.8,
+    poster: posterSvg("BATMAN", "#1b1424", "#0c0912"),
+    episodes: [
+      { id: "bat-1", label: "Fragman / 1080p", url: "https://www.youtube.com/embed/mqqft2x_Aa4" }
+    ]
+  },
+  {
+    id: "severance",
+    title: "Severance",
+    type: "Dizi",
+    genre: "Bilim Kurgu",
+    year: 2025,
+    imdb: 8.7,
+    poster: posterSvg("SEVERANCE", "#122a33", "#091418"),
+    episodes: [
+      { id: "sev-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/xEQP4v3sJET" },
+      { id: "sev-s1e2", label: "S01E02", url: "https://www.youtube.com/embed/xEQP4v3sJET" }
+    ]
+  },
+  {
+    id: "the-last-of-us",
+    title: "The Last of Us",
+    type: "Dizi",
+    genre: "Dram",
+    year: 2025,
+    imdb: 8.7,
+    poster: posterSvg("TLOU", "#182b1d", "#0b140d"),
+    episodes: [
+      { id: "tlou-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/uLtkt8BonwM" },
+      { id: "tlou-s1e2", label: "S01E02", url: "https://www.youtube.com/embed/uLtkt8BonwM" }
+    ]
+  },
+  {
+    id: "shogun",
+    title: "Shōgun",
+    type: "Dizi",
+    genre: "Tarih",
+    year: 2024,
+    imdb: 8.6,
+    poster: posterSvg("SHOGUN", "#38141c", "#17080c"),
+    episodes: [
+      { id: "sho-s1e1", label: "S01E01", url: "https://www.youtube.com/embed/H7dZ-dsaaMF" }
     ]
   }
 ];
@@ -108,7 +169,6 @@ let watched = loadWatched();
 let activeType = "all";
 let activeGenre = "all";
 let activeSort = "default";
-let currentItem = null;
 
 const grid = document.getElementById("grid");
 const q = document.getElementById("q");
@@ -193,7 +253,6 @@ function selectEpisode(item, epId){
 window.openItem = (id) => {
   const it = items.find(x => x.id === id);
   if (!it) return;
-  currentItem = it;
   document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
   document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
   const itemWatched = watched[it.id] || {};
