@@ -55,18 +55,23 @@
     input{min-width:220px}
     main{max-width:1200px;margin:20px auto 40px;padding:0 20px}
 
-    .showcase{background:var(--panel);border:1px solid rgba(251,191,36,.32);box-shadow:0 0 0 1px rgba(251,191,36,.06) inset;border-radius:14px;padding:14px 16px;margin-bottom:18px}
-    .showcase-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .showcase-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .showcase{background:var(--panel);border:1px solid rgba(251,191,36,.32);box-shadow:0 0 0 1px rgba(251,191,36,.06) inset;border-radius:14px;padding:16px 18px;margin-bottom:18px}
+    .showcase-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .showcase-title{font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:8px}
     .pill{background:var(--glow);color:#fde68a;border:1px solid rgba(251,191,36,.45);padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700}
     .stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.82rem}
     .stats strong{color:var(--text)}
-    .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-    .rail-item{flex:0 0 215px;background:var(--panel2);border:1px solid #263248;border-radius:10px;padding:9px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px}
-    .rail-item:hover{border-color:var(--imdb)}
-    .rail-meta,.sim-meta,.pick-meta{min-width:0}
-    .rail-item strong{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .rail-item span{display:block;color:var(--muted);font-size:.75rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .rail{display:flex;gap:18px;overflow-x:auto;padding:4px 4px 10px;scrollbar-width:thin}
+    .story-item{flex:0 0 118px;background:transparent;border:0;padding:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+    .story-ring{position:relative;width:96px;height:96px;border-radius:999px;padding:3px;background:linear-gradient(135deg,#ff2a37,#e11d48 60%,#fbbf24);box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .18s ease,box-shadow .18s ease}
+    .story-item:hover .story-ring{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 26px rgba(225,29,72,.35)}
+    .story-avatar{width:100%;height:100%;border-radius:999px;overflow:hidden;border:3px solid var(--panel);background:#1b1f33;display:flex;align-items:center;justify-content:center;position:relative}
+    .story-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .story-avatar img.hidden{display:none}
+    .story-fallback{font-size:.72rem;font-weight:800;letter-spacing:.6px;color:#eef2f7;padding:6px;line-height:1.15}
+    .story-date{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#d90429;color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;border:2px solid var(--panel);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+    .story-title{font-size:.82rem;font-weight:600;color:var(--text);line-height:1.25;max-width:116px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
     .mini-thumb{width:38px;height:54px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#1d2940;border:1px solid #2b3852}
     .mini-thumb.hidden{display:none}
@@ -159,9 +164,9 @@
   </div>
 </header>
 <main>
-  <section class="showcase" aria-label="2027 Vizyon Vitrini">
+  <section class="showcase" aria-label="Yakında Gelecek Filmler">
     <div class="showcase-head">
-      <div class="showcase-title">2027 Vizyon Vitrini <span class="pill">Yeni Yıl 2027</span></div>
+      <div class="showcase-title">▶ Yakında Gelecek Filmler <span class="pill">Yeni Yıl 2027</span></div>
       <div class="stats" id="statsBar"></div>
     </div>
     <div class="rail" id="rail2027"></div>
@@ -262,26 +267,26 @@
   const toast = document.getElementById("toast");
 
   const items = [
-    { id:"dune-messiah", title:"Dune: Messiah", label:"DUNE 3", grad:"linear-gradient(135deg,#6b3a16,#140b05)", poster:"dune-messiah.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Messiah", eps:[{id:"dm-1",label:"Fragman",vid:"FzXx-QQTPu0"}] },
-    { id:"avengers-doomsday", title:"Avengers: Doomsday", label:"DOOMSDAY", grad:"linear-gradient(135deg,#1d4ed8,#091024)", poster:"avengers-doomsday.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt21357150/", eps:[{id:"ad-1",label:"Fragman",vid:"Wb8Tq_HD4E8"}] },
-    { id:"spider-man-bnd", title:"Spider-Man: Brand New Day", label:"SPIDER-MAN", grad:"linear-gradient(135deg,#991b1b,#190707)", poster:"spider-man-brand-new-day.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt22084616/", eps:[{id:"sm-1",label:"Fragman",vid:"62bIsvRcPv0"}] },
-    { id:"project-hail-mary", title:"Project Hail Mary", label:"HAIL MARY", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"project-hail-mary.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt12042730/", eps:[{id:"phm-1",label:"Fragman",vid:"I2T467iodvs"}] },
-    { id:"mandalorian-grogu", title:"The Mandalorian & Grogu", label:"MANDALORIAN", grad:"linear-gradient(135deg,#78350f,#180c04)", poster:"the-mandalorian-grogu.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt30827195/", eps:[{id:"mg-1",label:"Fragman",vid:"IHWlvwu8t1w"}] },
-    { id:"hotd-s3", title:"House of the Dragon", label:"HOTD S3", grad:"linear-gradient(135deg,#7f1d1d,#140606)", poster:"house-of-the-dragon.jpg", type:"Dizi", genre:"Fantastik", year:2027, imdb:8.4, imdbUrl:"https://www.imdb.com/title/tt11198330/", eps:[{id:"hotd-1",label:"Fragman",vid:"i6w7O1kwuBk"}] },
-    { id:"the-beekeeper-2", title:"The Beekeeper 2", label:"BEEKEEPER 2", grad:"linear-gradient(135deg,#78350f,#1c1917)", poster:"the-beekeeper-2.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Beekeeper%202", eps:[{id:"bk2-1",label:"Fragman",vid:"5HK3wimDxBI"}] },
-    { id:"ice-age-boiling-point", title:"Ice Age: Boiling Point", label:"ICE AGE", grad:"linear-gradient(135deg,#0284c7,#082f49)", poster:"ice-age-boiling-point.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Ice%20Age%20Boiling%20Point", eps:[{id:"ia-1",label:"Fragman",vid:"e67Qtn_3hkc"}] },
-    { id:"narnia-magicians-nephew", title:"Narnia: The Magician's Nephew", label:"NARNIA", grad:"linear-gradient(135deg,#334155,#0f172a)", poster:"narnia.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Narnia%20The%20Magician%27s%20Nephew", eps:[{id:"nar-1",label:"Fragman",vid:"rUDxKRL2MPU&t=2s"}] },
-    { id:"sonic-4", title:"Sonic the Hedgehog 4", label:"SONIC 4", grad:"linear-gradient(135deg,#1d4ed8,#091024)", poster:"sonic-4.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Sonic%20the%20Hedgehog%204", eps:[{id:"son4-1",label:"Fragman",vid:"lbnbHkpQRPw"}] },
-    { id:"legend-of-zelda", title:"The Legend of Zelda", label:"ZELDA", grad:"linear-gradient(135deg,#15803d,#052e16)", poster:"legend-of-zelda.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Legend%20of%20Zelda%202027", eps:[{id:"zld-1",label:"Fragman",vid:"yW3DHx51x-o"}] },
-    { id:"shrek-5", title:"Shrek 5", label:"SHREK 5", grad:"linear-gradient(135deg,#4d7c0f,#1a2e05)", poster:"shrek-5.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Shrek%205", eps:[{id:"shr5-1",label:"Fragman",vid:"ZVRrKJefWqw"}] },
-    { id:"man-of-tomorrow", title:"Man of Tomorrow", label:"MAN OF TOMORROW", grad:"linear-gradient(135deg,#1e40af,#7f1d1d)", poster:"man-of-tomorrow.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Man%20of%20Tomorrow%202027", eps:[{id:"mot-1",label:"Fragman",vid:"5UdK8k2SE-Q"}] },
-    { id:"minecraft-movie-squared", title:"A Minecraft Movie Squared", label:"MINECRAFT 2", grad:"linear-gradient(135deg,#166534,#14532d)", poster:"minecraft-2.jpg", type:"Film", genre:"Macera", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Minecraft%20Movie%202", eps:[{id:"mc2-1",label:"Fragman",vid:"VUxdnjoLtpc"}] },
-    { id:"a-quiet-place-3", title:"A Quiet Place Part III", label:"QUIET PLACE 3", grad:"linear-gradient(135deg,#475569,#020617)", poster:"quiet-place-3.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=A%20Quiet%20Place%20Part%20III", eps:[{id:"aqp3-1",label:"Fragman",vid:"Vn41LQAhHLU"}] },
-    { id:"the-simpsons-movie-2", title:"The Simpsons vs. the Future", label:"SIMPSONS", grad:"linear-gradient(135deg,#eab308,#713f12)", poster:"simpsons-movie.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Simpsons%20Movie%202", eps:[{id:"simp-1",label:"Fragman",vid:"mbkjiQ4JYnw"}] },
-    { id:"the-conjuring-first-communion", title:"The Conjuring: First Communion", label:"CONJURING", grad:"linear-gradient(135deg,#581c87,#09090b)", poster:"conjuring.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Conjuring%20First%20Communion", eps:[{id:"cnj-1",label:"Fragman",vid:"rbxSaQNEM98"}] },
-    { id:"lotr-hunt-for-gollum", title:"LOTR: The Hunt for Gollum", label:"GOLLUM", grad:"linear-gradient(135deg,#3f3f46,#09090b)", poster:"hunt-for-gollum.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Lord%20of%20the%20Rings%20The%20Hunt%20for%20Gollum", eps:[{id:"lotr-1",label:"Fragman",vid:"xzusELQ8lJU"}] },
-    { id:"gatto-2027", title:"Gatto", label:"GATTO", grad:"linear-gradient(135deg,#334155,#0f172a)", poster:"gatto.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Gatto%202027", eps:[{id:"gatto-1",label:"Fragman",vid:"fq7Q-dtIZeM&t=2s"}] },
-    { id:"godzilla-kong-supernova", title:"Godzilla x Kong: Supernova", label:"SUPERNOVA", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"godzilla-kong-supernova.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Godzilla%20x%20Kong%20Supernova", eps:[{id:"gks-1",label:"Fragman",vid:"7-H5jiGZeTM&t=5s"}] },
+    { id:"dune-messiah", title:"Dune: Messiah", releaseDate:"2027", label:"DUNE 3", grad:"linear-gradient(135deg,#6b3a16,#140b05)", poster:"dune-messiah.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Messiah", eps:[{id:"dm-1",label:"Fragman",vid:"FzXx-QQTPu0"}] },
+    { id:"avengers-doomsday", title:"Avengers: Doomsday", releaseDate:"2027", label:"DOOMSDAY", grad:"linear-gradient(135deg,#1d4ed8,#091024)", poster:"avengers-doomsday.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt21357150/", eps:[{id:"ad-1",label:"Fragman",vid:"Wb8Tq_HD4E8"}] },
+    { id:"spider-man-bnd", title:"Spider-Man: Brand New Day", releaseDate:"2027", label:"SPIDER-MAN", grad:"linear-gradient(135deg,#991b1b,#190707)", poster:"spider-man-brand-new-day.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt22084616/", eps:[{id:"sm-1",label:"Fragman",vid:"62bIsvRcPv0"}] },
+    { id:"project-hail-mary", title:"Project Hail Mary", releaseDate:"2027", label:"HAIL MARY", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"project-hail-mary.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt12042730/", eps:[{id:"phm-1",label:"Fragman",vid:"I2T467iodvs"}] },
+    { id:"mandalorian-grogu", title:"The Mandalorian & Grogu", releaseDate:"2027", label:"MANDALORIAN", grad:"linear-gradient(135deg,#78350f,#180c04)", poster:"the-mandalorian-grogu.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/title/tt30827195/", eps:[{id:"mg-1",label:"Fragman",vid:"IHWlvwu8t1w"}] },
+    { id:"hotd-s3", title:"House of the Dragon", releaseDate:"2027", label:"HOTD S3", grad:"linear-gradient(135deg,#7f1d1d,#140606)", poster:"house-of-the-dragon.jpg", type:"Dizi", genre:"Fantastik", year:2027, imdb:8.4, imdbUrl:"https://www.imdb.com/title/tt11198330/", eps:[{id:"hotd-1",label:"Fragman",vid:"i6w7O1kwuBk"}] },
+    { id:"the-beekeeper-2", title:"The Beekeeper 2", releaseDate:"2027", label:"BEEKEEPER 2", grad:"linear-gradient(135deg,#78350f,#1c1917)", poster:"the-beekeeper-2.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Beekeeper%202", eps:[{id:"bk2-1",label:"Fragman",vid:"5HK3wimDxBI"}] },
+    { id:"ice-age-boiling-point", title:"Ice Age: Boiling Point", releaseDate:"2027", label:"ICE AGE", grad:"linear-gradient(135deg,#0284c7,#082f49)", poster:"ice-age-boiling-point.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Ice%20Age%20Boiling%20Point", eps:[{id:"ia-1",label:"Fragman",vid:"e67Qtn_3hkc"}] },
+    { id:"narnia-magicians-nephew", title:"Narnia: The Magician's Nephew", releaseDate:"2027", label:"NARNIA", grad:"linear-gradient(135deg,#334155,#0f172a)", poster:"narnia.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Narnia%20The%20Magician%27s%20Nephew", eps:[{id:"nar-1",label:"Fragman",vid:"rUDxKRL2MPU&t=2s"}] },
+    { id:"sonic-4", title:"Sonic the Hedgehog 4", releaseDate:"2027", label:"SONIC 4", grad:"linear-gradient(135deg,#1d4ed8,#091024)", poster:"sonic-4.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Sonic%20the%20Hedgehog%204", eps:[{id:"son4-1",label:"Fragman",vid:"lbnbHkpQRPw"}] },
+    { id:"legend-of-zelda", title:"The Legend of Zelda", releaseDate:"2027", label:"ZELDA", grad:"linear-gradient(135deg,#15803d,#052e16)", poster:"legend-of-zelda.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Legend%20of%20Zelda%202027", eps:[{id:"zld-1",label:"Fragman",vid:"yW3DHx51x-o"}] },
+    { id:"shrek-5", title:"Shrek 5", releaseDate:"2027", label:"SHREK 5", grad:"linear-gradient(135deg,#4d7c0f,#1a2e05)", poster:"shrek-5.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Shrek%205", eps:[{id:"shr5-1",label:"Fragman",vid:"ZVRrKJefWqw"}] },
+    { id:"man-of-tomorrow", title:"Man of Tomorrow", releaseDate:"2027", label:"MAN OF TOMORROW", grad:"linear-gradient(135deg,#1e40af,#7f1d1d)", poster:"man-of-tomorrow.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Man%20of%20Tomorrow%202027", eps:[{id:"mot-1",label:"Fragman",vid:"5UdK8k2SE-Q"}] },
+    { id:"minecraft-movie-squared", title:"A Minecraft Movie Squared", releaseDate:"2027", label:"MINECRAFT 2", grad:"linear-gradient(135deg,#166534,#14532d)", poster:"minecraft-2.jpg", type:"Film", genre:"Macera", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Minecraft%20Movie%202", eps:[{id:"mc2-1",label:"Fragman",vid:"VUxdnjoLtpc"}] },
+    { id:"a-quiet-place-3", title:"A Quiet Place Part III", releaseDate:"2027", label:"QUIET PLACE 3", grad:"linear-gradient(135deg,#475569,#020617)", poster:"quiet-place-3.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=A%20Quiet%20Place%20Part%20III", eps:[{id:"aqp3-1",label:"Fragman",vid:"Vn41LQAhHLU"}] },
+    { id:"the-simpsons-movie-2", title:"The Simpsons vs. the Future", releaseDate:"2027", label:"SIMPSONS", grad:"linear-gradient(135deg,#eab308,#713f12)", poster:"simpsons-movie.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Simpsons%20Movie%202", eps:[{id:"simp-1",label:"Fragman",vid:"mbkjiQ4JYnw"}] },
+    { id:"the-conjuring-first-communion", title:"The Conjuring: First Communion", releaseDate:"2027", label:"CONJURING", grad:"linear-gradient(135deg,#581c87,#09090b)", poster:"conjuring.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Conjuring%20First%20Communion", eps:[{id:"cnj-1",label:"Fragman",vid:"rbxSaQNEM98"}] },
+    { id:"lotr-hunt-for-gollum", title:"LOTR: The Hunt for Gollum", releaseDate:"2027", label:"GOLLUM", grad:"linear-gradient(135deg,#3f3f46,#09090b)", poster:"hunt-for-gollum.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Lord%20of%20the%20Rings%20The%20Hunt%20for%20Gollum", eps:[{id:"lotr-1",label:"Fragman",vid:"xzusELQ8lJU"}] },
+    { id:"gatto-2027", title:"Gatto", releaseDate:"2027", label:"GATTO", grad:"linear-gradient(135deg,#334155,#0f172a)", poster:"gatto.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Gatto%202027", eps:[{id:"gatto-1",label:"Fragman",vid:"fq7Q-dtIZeM&t=2s"}] },
+    { id:"godzilla-kong-supernova", title:"Godzilla x Kong: Supernova", releaseDate:"2027", label:"SUPERNOVA", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"godzilla-kong-supernova.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Godzilla%20x%20Kong%20Supernova", eps:[{id:"gks-1",label:"Fragman",vid:"7-H5jiGZeTM&t=5s"}] },
     { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, imdbUrl:"https://www.imdb.com/title/tt15239678/", eps:[{id:"d2-1",label:"Fragman",vid:"Way9Dexny3w"}] },
     { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, imdbUrl:"https://www.imdb.com/title/tt15398776/", eps:[{id:"opp-1",label:"Fragman",vid:"uYPbbksJxIg"}] },
     { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, imdbUrl:"https://www.imdb.com/title/tt1877830/", eps:[{id:"bat-1",label:"Fragman",vid:"mqqft2x_Aa4"}] },
@@ -299,7 +304,7 @@
     { id:"toy-story-5", title:"Toy Story 5", label:"TOY STORY 5", grad:"linear-gradient(135deg,#0369a1,#1e1b4b)", poster:"toy-story-5.jpg", type:"Film", genre:"Animasyon", year:2026, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Toy%20Story%205", eps:[{id:"ts5-1",label:"Fragman",vid:"dQw4w9WgXcQ"}] },
     { id:"lanterns", title:"Lanterns", label:"LANTERNS", grad:"linear-gradient(135deg,#065f46,#042f2e)", poster:"lanterns.jpg", type:"Dizi", genre:"Gizem", year:2026, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Lanterns%20DC", eps:[{id:"lan-1",label:"Fragman",vid:"dQw4w9WgXcQ"}] },
     { id:"supergirl", title:"Supergirl", label:"SUPERGIRL", grad:"linear-gradient(135deg,#9d174d,#1e1b4b)", poster:"supergirl.jpg", type:"Film", genre:"Aksiyon", year:2026, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Supergirl%202026", eps:[{id:"sg-1",label:"Fragman",vid:"dQw4w9WgXcQ"}] },
-    { id:"dune-prophecy-s2", title:"Dune: Prophecy", label:"PROPHECY S2", grad:"linear-gradient(135deg,#451a03,#0f172a)", poster:"dune-prophecy.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Prophecy", eps:[{id:"dp-1",label:"Fragman",vid:"dQw4w9WgXcQ"}] }
+    { id:"dune-prophecy-s2", title:"Dune: Prophecy", releaseDate:"2027", label:"PROPHECY S2", grad:"linear-gradient(135deg,#451a03,#0f172a)", poster:"dune-prophecy.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Prophecy", eps:[{id:"dp-1",label:"Fragman",vid:"dQw4w9WgXcQ"}] }
   ];
 
   const WATCH_KEY = "filmkarnavali_watched_v1";
@@ -372,9 +377,21 @@
   }
 
   function renderRail(){
-    const featured = items.filter(i => i.year === 2027).slice(0, 10);
-    rail2027.innerHTML = featured.map(it => `<button type="button" class="rail-item" data-id="${it.id}">${miniThumb(it)}<div class="rail-meta"><strong>${it.title}</strong><span>${it.genre} • ${hasTrailer(it) ? "Fragman hazır" : "Bekleniyor"}</span></div></button>`).join("");
-    rail2027.querySelectorAll(".rail-item").forEach(btn => {
+    const featured = items.filter(i => i.year === 2027);
+    rail2027.innerHTML = featured.map(it => {
+      const badge = it.releaseDate || String(it.year);
+      return `<button type="button" class="story-item" data-id="${it.id}" title="${it.title} (${badge})">
+        <div class="story-ring">
+          <div class="story-avatar" style="background:${it.grad}">
+            <img src="${it.poster}" alt="${it.title}" loading="lazy" onload="this.nextElementSibling.style.display='none'" onerror="this.classList.add('hidden')">
+            <span class="story-fallback">${it.label}</span>
+          </div>
+          <span class="story-date">${badge}</span>
+        </div>
+        <span class="story-title">${it.title}</span>
+      </button>`;
+    }).join("");
+    rail2027.querySelectorAll(".story-item").forEach(btn => {
       btn.onclick = () => {
         const it = items.find(x => x.id === btn.dataset.id);
         if (it) openItemModal(it);
