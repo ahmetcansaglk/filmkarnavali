@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmetcansaglk.github.io/filmkarnavali/sitemap.xml
