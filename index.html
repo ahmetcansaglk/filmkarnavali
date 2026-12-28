@@ -37,6 +37,9 @@
     .modal.open{display:flex}
     .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
     iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+    .fallback-player{width:100%;aspect-ratio:16/9;border-radius:10px;background:#0d111a;border:1px solid #263146;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+    .fallback-player strong{font-size:1.05rem}
+    .fallback-player span{color:var(--muted);font-size:.9rem;max-width:460px}
     .eps{display:flex;gap:8px;flex-wrap:wrap}
     button,.ext-btn{background:#1f2738;color:var(--text);border:1px solid #323f59;padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
     button.active{background:var(--accent);border-color:var(--accent)}
@@ -97,6 +100,11 @@
       <button id="closeBtn" type="button">Kapat</button>
     </div>
     <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="fallback-player" id="fallbackPlayer">
+      <strong id="fbTitle">Bu içerik gömülü oynatıcıya kapalı</strong>
+      <span>Yayıncı dış sitede oynatmayı engellediği için videoyu doğrudan YouTube'da açabilirsin.</span>
+      <a class="ext-btn" id="fbWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
+    </div>
     <div class="modal-footer">
       <div class="eps" id="eps"></div>
       <a class="ext-btn" id="externalWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
@@ -112,13 +120,13 @@
     { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman",vid:"mqqft2x_Aa4"}] },
     { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-1",label:"S01E01",vid:"xEQP4VVuyrY"},{id:"sev-2",label:"S01E02",vid:"xEQP4VVuyrY"}] },
     { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-1",label:"S01E01",vid:"uLtkt8BonwM"},{id:"tlou-2",label:"S01E02",vid:"uLtkt8BonwM"}] },
-    { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-1",label:"S01E01",vid:"H7dZ-dsaaMF"}] },
+    { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, embedDisabled:true, episodes:[{id:"sho-1",label:"S01E01",vid:"H7dZ-dsaaMF",watchUrl:"https://www.youtube.com/results?search_query=Shogun+2024+official+trailer"}] },
     { id:"interstellar", title:"Interstellar", label:"INTERSTELLAR", grad:"linear-gradient(135deg,#1d3557,#090d16)", poster:"interstellar.jpg", type:"Film", genre:"Bilim Kurgu", year:2014, imdb:8.7, episodes:[{id:"inter-1",label:"Fragman",vid:"zSWdZVtXT7E"}] },
     { id:"inception", title:"Inception", label:"INCEPTION", grad:"linear-gradient(135deg,#3a2d4d,#0d0b14)", poster:"inception.jpg", type:"Film", genre:"Bilim Kurgu", year:2010, imdb:8.8, episodes:[{id:"inc-1",label:"Fragman",vid:"YoHD9XEInc0"}] },
     { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, episodes:[{id:"tdk-1",label:"Fragman",vid:"EXeTwQWrcwY"}] },
     { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, episodes:[{id:"bb-1",label:"S01E01",vid:"HhesaQXLuRY"}] },
     { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, episodes:[{id:"dark-1",label:"S01E01",vid:"rrwycJ08PSA"}] },
-    { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, episodes:[{id:"silo-1",label:"S01E01",vid:"8ZYhuvIv16A"}] }
+    { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, embedDisabled:true, episodes:[{id:"silo-1",label:"S01E01",vid:"8ZYhuvIv16A",watchUrl:"https://www.youtube.com/results?search_query=Silo+Apple+TV+official+trailer"}] }
   ];
 
   const WATCH_KEY = "filmkarnavali_watched_v1";
@@ -131,6 +139,9 @@
   const sortSelect = document.getElementById("sortSelect");
   const modal = document.getElementById("modal");
   const player = document.getElementById("player");
+  const fallbackPlayer = document.getElementById("fallbackPlayer");
+  const fbTitle = document.getElementById("fbTitle");
+  const fbWatch = document.getElementById("fbWatch");
   const epsEl = document.getElementById("eps");
   const externalWatch = document.getElementById("externalWatch");
 
@@ -173,8 +184,21 @@
 
   function selectEpisode(it, epId){
     const ep = it.episodes.find(e => e.id === epId) || it.episodes[0];
-    player.src = `https://www.youtube-nocookie.com/embed/${ep.vid}`;
-    externalWatch.href = `https://www.youtube.com/watch?v=${ep.vid}`;
+    const watchHref = ep.watchUrl || `https://www.youtube.com/watch?v=${ep.vid}`;
+    externalWatch.href = watchHref;
+    fbWatch.href = watchHref;
+
+    if (it.embedDisabled || ep.embedDisabled || !ep.vid) {
+      player.src = "";
+      player.style.display = "none";
+      fbTitle.textContent = `${it.title} (${it.year}) — ${ep.label}`;
+      fallbackPlayer.style.display = "flex";
+    } else {
+      fallbackPlayer.style.display = "none";
+      player.style.display = "block";
+      player.src = `https://www.youtube-nocookie.com/embed/${ep.vid}`;
+    }
+
     watched[it.id] = { ...(watched[it.id] || {}), [ep.id]: true };
     localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
     epsEl.innerHTML = "";
