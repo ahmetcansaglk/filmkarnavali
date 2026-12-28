@@ -44,10 +44,14 @@
     .stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.82rem}
     .stats strong{color:var(--text)}
     .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-    .rail-item{flex:0 0 190px;background:#161e2e;border:1px solid #263248;border-radius:10px;padding:10px;cursor:pointer;text-align:left}
+    .rail-item{flex:0 0 215px;background:#161e2e;border:1px solid #263248;border-radius:10px;padding:9px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px}
     .rail-item:hover{border-color:var(--accent)}
-    .rail-item strong{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .rail-item span{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+    .rail-meta,.sim-meta,.pick-meta{min-width:0}
+    .rail-item strong{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rail-item span{display:block;color:var(--muted);font-size:.75rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .mini-thumb{width:38px;height:54px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#1d2940;border:1px solid #2b3852}
+    .mini-thumb.hidden{display:none}
 
     .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
     .filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -84,25 +88,25 @@
     .footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     .similar{margin-top:18px;padding-top:14px;border-top:1px solid #253046}
     .similar-title{font-size:.88rem;color:var(--muted);margin-bottom:10px;font-weight:600}
-    .similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-    .sim-card{background:#101520;border:1px solid #263248;border-radius:10px;padding:9px;cursor:pointer;text-align:left}
+    .similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px}
+    .sim-card{background:#101520;border:1px solid #263248;border-radius:10px;padding:8px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:9px}
     .sim-card:hover{border-color:var(--accent)}
-    .sim-card strong{display:block;font-size:.86rem}
-    .sim-card span{color:var(--muted);font-size:.76rem}
+    .sim-card strong{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sim-card span{display:block;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .empty{color:var(--muted);padding:32px 0;text-align:center;grid-column:1/-1}
 
-    .bot-drawer{position:fixed;right:20px;bottom:20px;width:min(410px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 90px));background:#121824;border:1px solid #2e3b54;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;z-index:60}
+    .bot-drawer{position:fixed;right:20px;bottom:20px;width:min(420px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 90px));background:#121824;border:1px solid #2e3b54;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;z-index:60}
     .bot-drawer.open{display:flex}
     .bot-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #222d42;background:#161e2d}
     .bot-messages{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
     .msg{padding:10px 12px;border-radius:12px;font-size:.9rem;line-height:1.45}
     .msg.bot{background:#1a2334;border:1px solid #2a3750}
     .msg.user{background:var(--accent);color:#fff;align-self:flex-end;max-width:85%}
-    .bot-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-    .pick{background:#101520;border:1px solid #2b3852;border-radius:10px;padding:8px;cursor:pointer;text-align:left}
+    .bot-picks{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    .pick{background:#101520;border:1px solid #2b3852;border-radius:10px;padding:7px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:9px}
     .pick:hover{border-color:#e50914}
-    .pick strong{display:block;font-size:.84rem}
-    .pick span{color:var(--muted);font-size:.75rem}
+    .pick strong{display:block;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pick span{display:block;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bot-prompts{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
     .bot-prompts button{font-size:.76rem;padding:5px 9px;border-radius:999px}
     .bot-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #222d42;background:#0e131d}
@@ -292,6 +296,10 @@
   const hasTrailer = it => (it.eps || []).some(ep => Boolean(ep.vid));
   const isSaved = id => watchlist.includes(id);
 
+  function miniThumb(it){
+    return `<img class="mini-thumb" src="${it.poster}" alt="" loading="lazy" onerror="this.classList.add('hidden')">`;
+  }
+
   function showToast(msg){
     toast.textContent = msg;
     toast.classList.add("show");
@@ -341,7 +349,7 @@
 
   function renderRail(){
     const featured = items.filter(i => i.year === 2027).slice(0, 10);
-    rail2027.innerHTML = featured.map(it => `<button type="button" class="rail-item" data-id="${it.id}"><strong>${it.title}</strong><span>${it.genre} • ${hasTrailer(it) ? "Fragman hazır" : "Bekleniyor"}</span></button>`).join("");
+    rail2027.innerHTML = featured.map(it => `<button type="button" class="rail-item" data-id="${it.id}">${miniThumb(it)}<div class="rail-meta"><strong>${it.title}</strong><span>${it.genre} • ${hasTrailer(it) ? "Fragman hazır" : "Bekleniyor"}</span></div></button>`).join("");
     rail2027.querySelectorAll(".rail-item").forEach(btn => {
       btn.onclick = () => {
         const it = items.find(x => x.id === btn.dataset.id);
@@ -355,7 +363,7 @@
       .filter(x => x.id !== it.id)
       .sort((a,b) => (b.genre === it.genre ? 2 : 0) + (b.type === it.type ? 1 : 0) - ((a.genre === it.genre ? 2 : 0) + (a.type === it.type ? 1 : 0)))
       .slice(0, 4);
-    similarGrid.innerHTML = pool.map(s => `<button type="button" class="sim-card" data-id="${s.id}"><strong>${s.title}</strong><span>${s.type} • ${s.genre} • ${s.year}</span></button>`).join("");
+    similarGrid.innerHTML = pool.map(s => `<button type="button" class="sim-card" data-id="${s.id}">${miniThumb(s)}<div class="sim-meta"><strong>${s.title}</strong><span>${s.type} • ${s.genre} • ${s.year}</span></div></button>`).join("");
     similarGrid.querySelectorAll(".sim-card").forEach(btn => {
       btn.onclick = () => {
         const nextIt = items.find(x => x.id === btn.dataset.id);
@@ -514,7 +522,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "pick";
-        b.innerHTML = `<strong>${it.title}</strong><span>${it.type} • ${it.genre} • ${it.year}</span>`;
+        b.innerHTML = `${miniThumb(it)}<div class="pick-meta"><strong>${it.title}</strong><span>${it.type} • ${it.genre} • ${it.year}</span></div>`;
         b.onclick = () => openItemModal(it);
         wrap.appendChild(b);
       });
