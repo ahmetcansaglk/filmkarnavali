@@ -104,60 +104,121 @@
   </div>
 </div>
 <script>
-const items = [
-  { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman / 1080p",url:"https://www.youtube-nocookie.com/embed/Way9Dexny3w",watchUrl:"https://www.youtube.com/watch?v=Way9Dexny3w"}] },
-  { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman / 1080p",url:"https://www.youtube-nocookie.com/embed/uYPbbksJxIg",watchUrl:"https://www.youtube.com/watch?v=uYPbbksJxIg"}] },
-  { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman / 1080p",url:"https://www.youtube-nocookie.com/embed/mqqft2x_Aa4",watchUrl:"https://www.youtube.com/watch?v=mqqft2x_Aa4"}] },
-  { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"},{id:"sev-s1e2",label:"S01E02",url:"https://www.youtube-nocookie.com/embed/xEQP4VVuyrY",watchUrl:"https://www.youtube.com/watch?v=xEQP4VVuyrY"}] },
-  { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"},{id:"tlou-s1e2",label:"S01E02",url:"https://www.youtube-nocookie.com/embed/uLtkt8BonwM",watchUrl:"https://www.youtube.com/watch?v=uLtkt8BonwM"}] },
-  { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-s1e1",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/H7dZ-dsaaMF",watchUrl:"https://www.youtube.com/watch?v=H7dZ-dsaaMF"}] },
-  { id:"interstellar", title:"Interstellar", label:"INTERSTELLAR", grad:"linear-gradient(135deg,#1d3557,#090d16)", poster:"interstellar.jpg", type:"Film", genre:"Bilim Kurgu", year:2014, imdb:8.7, episodes:[{id:"inter-1",label:"Fragman",url:"https://www.youtube-nocookie.com/embed/zSWdZVtXT7E",watchUrl:"https://www.youtube.com/watch?v=zSWdZVtXT7E"}] },
-  { id:"inception", title:"Inception", label:"INCEPTION", grad:"linear-gradient(135deg,#3a2d4d,#0d0b14)", poster:"inception.jpg", type:"Film", genre:"Bilim Kurgu", year:2010, imdb:8.8, episodes:[{id:"inc-1",label:"Fragman",url:"https://www.youtube-nocookie.com/embed/YoHD9XEInc0",watchUrl:"https://www.youtube.com/watch?v=YoHD9XEInc0"}] },
-  { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, episodes:[{id:"tdk-1",label:"Fragman",url:"https://www.youtube-nocookie.com/embed/EXeTwQWrcwY",watchUrl:"https://www.youtube.com/watch?v=EXeTwQWrcwY"}] },
-  { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, episodes:[{id:"bb-s01e01",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/HhesaQXLuRY",watchUrl:"https://www.youtube.com/watch?v=HhesaQXLuRY"}] },
-  { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, episodes:[{id:"dark-s01e01",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/rrwycJ08PSA",watchUrl:"https://www.youtube.com/watch?v=rrwycJ08PSA"}] },
-  { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, episodes:[{id:"silo-s01e01",label:"S01E01",url:"https://www.youtube-nocookie.com/embed/8ZYhuvIv16A",watchUrl:"https://www.youtube.com/watch?v=8ZYhuvIv16A"}] }
-];
-var WATCH_KEY = "filmkarnavali_watched_v1";
-var watched = {};
-try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch(e) { watched = {}; }
-var activeType = "all", activeGenre = "all", activeSort = "default";
-var grid = document.getElementById("grid"), q = document.getElementById("q"), genreSelect = document.getElementById("genreSelect"), sortSelect = document.getElementById("sortSelect"), modal = document.getElementById("modal"), player = document.getElementById("player"), epsEl = document.getElementById("eps"), externalWatch = document.getElementById("externalWatch");
-var seenGenres = {};
-for (var i = 0; i < items.length; i++) { var g = items[i].genre; if (g && !seenGenres[g]) { seenGenres[g] = true; var opt = document.createElement("option"); opt.value = g; opt.textContent = g; genreSelect.appendChild(opt); } }
-function getWatchedCount(item) { var map = watched[item.id] || {}, c = 0; for (var j = 0; j < item.episodes.length; j++) { if (map[item.episodes[j].id]) c++; } return c; }
-function render() {
-  var term = q.value.toLowerCase().trim();
-  var list = items.filter(function(it){ return (activeType === "all" || it.type === activeType) && (activeGenre === "all" || it.genre === activeGenre) && (!term || it.title.toLowerCase().indexOf(term) !== -1 || it.type.toLowerCase().indexOf(term) !== -1 || (it.genre || "").toLowerCase().indexOf(term) !== -1); });
-  if (activeSort === "imdb") list.sort(function(a,b){ return b.imdb - a.imdb; });
-  if (activeSort === "year") list.sort(function(a,b){ return b.year - a.year; });
-  if (!list.length) { grid.innerHTML = '<div class="empty">Aradığın kriterlere uygun içerik bulunamadı.</div>'; return; }
-  var html = "";
-  for (var k = 0; k < list.length; k++) {
-    var it = list[k], done = getWatchedCount(it), total = it.episodes.length;
-    var statusText = done > 0 ? '<span class="watched-badge">' + done + '/' + total + ' izlendi</span>' : '<span>' + it.genre + '</span>';
-    html += '<div class="card" onclick="openItem(\'' + it.id + '\')"><div class="poster-box" style="background:' + it.grad + '"><span class="fallback-label">' + it.label + '</span><img src="' + it.poster + '" alt="' + it.title + '" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.classList.add(\'hidden\')"></div><div class="p"><div class="title">' + it.title + '</div><div class="meta"><span>' + it.type + ' • ' + it.year + ' • IMDb ' + it.imdb + '</span>' + statusText + '</div></div></div>';
-  }
-  grid.innerHTML = html;
-}
-function renderEpisodes(item, activeEpId) {
-  var itemWatched = watched[item.id] || {};
-  epsEl.innerHTML = "";
-  item.episodes.forEach(function(ep){
-    var b = document.createElement("button"); b.type = "button";
-    var isWatched = Boolean(itemWatched[ep.id]);
-    b.textContent = isWatched ? ep.label + " ✓" : ep.label;
-    if (ep.id === activeEpId) b.classList.add("active");
-    if (isWatched) b.classList.add("watched");
-    b.onclick = function(){ selectEpisode(item, ep.id); };
-    epsEl.appendChild(b);
+(function(){
+  const grid = document.getElementById("grid");
+  const items = [
+    { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman",vid:"Way9Dexny3w"}] },
+    { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman",vid:"uYPbbksJxIg"}] },
+    { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman",vid:"mqqft2x_Aa4"}] },
+    { id:"severance", title:"Severance", label:"SEVERANCE", grad:"linear-gradient(135deg,#184859,#091418)", poster:"severance.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2025, imdb:8.7, episodes:[{id:"sev-1",label:"S01E01",vid:"xEQP4VVuyrY"},{id:"sev-2",label:"S01E02",vid:"xEQP4VVuyrY"}] },
+    { id:"the-last-of-us", title:"The Last of Us", label:"TLOU", grad:"linear-gradient(135deg,#234a2d,#0b140d)", poster:"tlou.jpg", type:"Dizi", genre:"Dram", year:2025, imdb:8.7, episodes:[{id:"tlou-1",label:"S01E01",vid:"uLtkt8BonwM"},{id:"tlou-2",label:"S01E02",vid:"uLtkt8BonwM"}] },
+    { id:"shogun", title:"Shōgun", label:"SHOGUN", grad:"linear-gradient(135deg,#5e1d2c,#17080c)", poster:"shogun.jpg", type:"Dizi", genre:"Tarih", year:2024, imdb:8.6, episodes:[{id:"sho-1",label:"S01E01",vid:"H7dZ-dsaaMF"}] },
+    { id:"interstellar", title:"Interstellar", label:"INTERSTELLAR", grad:"linear-gradient(135deg,#1d3557,#090d16)", poster:"interstellar.jpg", type:"Film", genre:"Bilim Kurgu", year:2014, imdb:8.7, episodes:[{id:"inter-1",label:"Fragman",vid:"zSWdZVtXT7E"}] },
+    { id:"inception", title:"Inception", label:"INCEPTION", grad:"linear-gradient(135deg,#3a2d4d,#0d0b14)", poster:"inception.jpg", type:"Film", genre:"Bilim Kurgu", year:2010, imdb:8.8, episodes:[{id:"inc-1",label:"Fragman",vid:"YoHD9XEInc0"}] },
+    { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, episodes:[{id:"tdk-1",label:"Fragman",vid:"EXeTwQWrcwY"}] },
+    { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, episodes:[{id:"bb-1",label:"S01E01",vid:"HhesaQXLuRY"}] },
+    { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, episodes:[{id:"dark-1",label:"S01E01",vid:"rrwycJ08PSA"}] },
+    { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, episodes:[{id:"silo-1",label:"S01E01",vid:"8ZYhuvIv16A"}] }
+  ];
+
+  const WATCH_KEY = "filmkarnavali_watched_v1";
+  let watched = {};
+  try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
+
+  let activeType = "all", activeGenre = "all", activeSort = "default";
+  const q = document.getElementById("q");
+  const genreSelect = document.getElementById("genreSelect");
+  const sortSelect = document.getElementById("sortSelect");
+  const modal = document.getElementById("modal");
+  const player = document.getElementById("player");
+  const epsEl = document.getElementById("eps");
+  const externalWatch = document.getElementById("externalWatch");
+
+  [...new Set(items.map(i => i.genre))].forEach(g => {
+    const o = document.createElement("option");
+    o.value = g; o.textContent = g;
+    genreSelect.appendChild(o);
   });
-}
-function selectEpisode(item, epId) {
-  var ep = item.episodes.find(function(e){ return e.id === epId; }) || item.episodes[0];
-  if (!ep) return;
-  player.src = ep.url;
-  externalWatch.href = ep.watchUrl || ep.url || "https://www.youtube.com";
-  if (!watched[item.id]) watched[item.id] = {};
-  watched[item.id][ep.id] = true;
-  localStorage.setItem(WATCH_
+
+  function getWatchedCount(it){
+    const m = watched[it.id] || {};
+    return it.episodes.filter(ep => m[ep.id]).length;
+  }
+
+  function render(){
+    const term = q.value.toLowerCase().trim();
+    let list = items.filter(i =>
+      (activeType === "all" || i.type === activeType) &&
+      (activeGenre === "all" || i.genre === activeGenre) &&
+      (!term || i.title.toLowerCase().includes(term) || i.genre.toLowerCase().includes(term))
+    );
+    if (activeSort === "imdb") list = [...list].sort((a,b) => b.imdb - a.imdb);
+    if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
+
+    grid.innerHTML = list.length ? list.map(it => {
+      const done = getWatchedCount(it), total = it.episodes.length;
+      const badge = done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+      return `<div class="card" data-id="${it.id}">
+        <div class="poster-box" style="background:${it.grad}">
+          <span class="fallback-label">${it.label}</span>
+          <img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')">
+        </div>
+        <div class="p">
+          <div class="title">${it.title}</div>
+          <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${badge}</div>
+        </div>
+      </div>`;
+    }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
+  }
+
+  function selectEpisode(it, epId){
+    const ep = it.episodes.find(e => e.id === epId) || it.episodes[0];
+    player.src = `https://www.youtube-nocookie.com/embed/${ep.vid}`;
+    externalWatch.href = `https://www.youtube.com/watch?v=${ep.vid}`;
+    watched[it.id] = { ...(watched[it.id] || {}), [ep.id]: true };
+    localStorage.setItem(WATCH_KEY, JSON.stringify(watched));
+    epsEl.innerHTML = "";
+    it.episodes.forEach(e => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const ok = Boolean((watched[it.id] || {})[e.id]);
+      b.textContent = ok ? `${e.label} ✓` : e.label;
+      if (e.id === ep.id) b.classList.add("active");
+      if (ok) b.classList.add("watched");
+      b.onclick = () => selectEpisode(it, e.id);
+      epsEl.appendChild(b);
+    });
+    render();
+  }
+
+  grid.onclick = e => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const it = items.find(x => x.id === card.dataset.id);
+    if (!it) return;
+    document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
+    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
+    const next = it.episodes.find(ep => !(watched[it.id] || {})[ep.id]) || it.episodes[0];
+    selectEpisode(it, next.id);
+    modal.classList.add("open");
+  };
+
+  document.querySelectorAll("#typeFilters .chip").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeType = btn.dataset.type;
+      render();
+    };
+  });
+
+  genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
+  sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
+  q.oninput = render;
+  document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
+  modal.onclick = e => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
+  render();
+})();
+</script>
+</body>
+</html>
