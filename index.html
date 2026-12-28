@@ -127,6 +127,18 @@
     .sim-card span{display:block;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .empty{color:var(--muted);padding:32px 0;text-align:center;grid-column:1/-1}
 
+    .comments-box{margin-top:18px;padding-top:14px;border-top:1px solid #253046}
+    .comments-title{font-size:.88rem;color:var(--muted);margin-bottom:10px;font-weight:600}
+    .comment-form{display:grid;grid-template-columns:180px 1fr auto;gap:8px;margin-bottom:12px}
+    .comment-form input{min-width:0;border-radius:10px}
+    .comment-list{display:flex;flex-direction:column;gap:8px}
+    .comment-item{background:#101520;border:1px solid #263248;border-radius:10px;padding:10px 12px}
+    .comment-head{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+    .comment-head strong{color:var(--text)}
+    .comment-text{font-size:.88rem;line-height:1.4;color:var(--text);word-break:break-word}
+    .comment-empty{color:var(--muted);font-size:.84rem}
+    @media (max-width:640px){.comment-form{grid-template-columns:1fr}}
+
     .bot-drawer{right:20px;bottom:20px;width:min(420px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 90px));background:#121824;border:1px solid #2e3b54;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;z-index:60}
     .bot-drawer.open{display:flex}
     .bot-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #222d42;background:#161e2d}
@@ -293,6 +305,15 @@
       <div class="similar-title">Benzer Yapımlar</div>
       <div class="similar-grid" id="similarGrid"></div>
     </div>
+    <div class="comments-box">
+      <div class="comments-title" id="commentsTitle">Yorumlar</div>
+      <form class="comment-form" id="commentForm">
+        <input id="commentName" type="text" maxlength="40" placeholder="İsmin" required>
+        <input id="commentText" type="text" maxlength="300" placeholder="Yorumunu yaz..." required>
+        <button type="submit" class="active">Gönder</button>
+      </form>
+      <div class="comment-list" id="commentList"></div>
+    </div>
   </div>
 </div>
 
@@ -389,10 +410,19 @@
 
   const WATCH_KEY = "filmkarnavali_watched_v1";
   const LIST_KEY = "filmkarnavali_watchlist_v1";
+  const COMMENTS_KEY = "filmkarnavali_comments_v1";
   let watched = {};
   let watchlist = [];
+  let commentsByItem = {};
   try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
   try { watchlist = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); } catch {}
+  try { commentsByItem = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "{}"); } catch {}
+
+  const commentForm = document.getElementById("commentForm");
+  const commentName = document.getElementById("commentName");
+  const commentText = document.getElementById("commentText");
+  const commentList = document.getElementById("commentList");
+  const commentsTitle = document.getElementById("commentsTitle");
 
   let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null, currentEpId = "", visibleList = [];
   [...new Set(items.map(i => i.genre))].forEach(g => {
@@ -418,6 +448,33 @@
 
   function saveWatched(){ try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {} }
   function saveWatchlist(){ try { localStorage.setItem(LIST_KEY, JSON.stringify(watchlist)); } catch {} }
+  function saveComments(){ try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsByItem)); } catch {} }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+  function renderComments(it){
+    const list = commentsByItem[it.id] || [];
+    commentsTitle.textContent = `Yorumlar (${list.length})`;
+    if (!list.length) {
+      commentList.innerHTML = '<div class="comment-empty">İlk yorumu sen yaz.</div>';
+      return;
+    }
+    commentList.innerHTML = list.map(c => `<div class="comment-item"><div class="comment-head"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.date)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("");
+  }
+
+  commentForm.onsubmit = e => {
+    e.preventDefault();
+    if (!currentModalItem) return;
+    const name = commentName.value.trim();
+    const text = commentText.value.trim();
+    if (!name || !text) return;
+    const list = commentsByItem[currentModalItem.id] || [];
+    list.unshift({ name, text, date: new Date().toLocaleDateString("tr-TR") });
+    commentsByItem[currentModalItem.id] = list.slice(0, 50);
+    saveComments();
+    commentText.value = "";
+    renderComments(currentModalItem);
+    showToast("Yorum eklendi");
+  };
 
   function toggleWatchlist(id){
     if (isSaved(id)) {
@@ -501,6 +558,7 @@
     const eps = it.eps || [];
     selectEpisode(it, eps[0] ? eps[0].id : "");
     renderSimilar(it);
+    renderComments(it);
     syncModalButtons(it);
     if (syncHash) history.replaceState(null, "", `#film=${encodeURIComponent(it.id)}`);
     modal.classList.add("open");
