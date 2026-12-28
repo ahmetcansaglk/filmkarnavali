@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Film Karnavalı — Fragman, Dizi ve 2027 Vizyon Vitrini</title>
-  <meta name="description" content="Film Karnavalı: Popüler filmler, diziler, fragman oynatıcısı, izlenme takibi, IMDb bağlantıları ve 2027 vizyon takvimi.">
+  <meta name="description" content="Film Karnavalı: Popüler filmler, diziler, fragman oynatıcısı, izlenme takibi, izleme listesi, IMDb bağlantıları ve 2027 vizyon takvimi.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://ahmetcansaglk.github.io/filmkarnavali/">
   <meta property="og:type" content="website">
@@ -13,11 +13,19 @@
   <meta property="og:url" content="https://ahmetcansaglk.github.io/filmkarnavali/">
   <meta property="og:image" content="https://ahmetcansaglk.github.io/filmkarnavali/logo.jpeg">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Film Karnavalı",
+    "url": "https://ahmetcansaglk.github.io/filmkarnavali/"
+  }
+  </script>
   <style>
-    :root{--bg:#0b0e14;--card:#141a26;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914;--ok:#22c55e;--imdb:#f5c518}
+    :root{--bg:#0b0e14;--card:#141a26;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914;--ok:#22c55e;--imdb:#f5c518;--line:#222a3a}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid #222a3a;position:sticky;top:0;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);z-index:20}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);z-index:20}
     .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
     .logo-mark{width:38px;height:38px;flex:0 0 auto}
     .logo-text{line-height:1.05}
@@ -27,22 +35,38 @@
     .header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     input,select{background:#121722;border:1px solid #2a3448;color:var(--text);padding:8px 14px;border-radius:999px}
     input{min-width:220px}
-    main{max-width:1200px;margin:24px auto;padding:0 20px}
+    main{max-width:1200px;margin:20px auto 40px;padding:0 20px}
+
+    .showcase{background:#111723;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+    .showcase-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .showcase-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .pill{background:rgba(229,9,20,.16);color:#ff7b82;border:1px solid rgba(229,9,20,.4);padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700}
+    .stats{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.82rem}
+    .stats strong{color:var(--text)}
+    .rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+    .rail-item{flex:0 0 190px;background:#161e2e;border:1px solid #263248;border-radius:10px;padding:10px;cursor:pointer;text-align:left}
+    .rail-item:hover{border-color:var(--accent)}
+    .rail-item strong{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rail-item span{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+
     .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
     .filters{display:flex;gap:8px;flex-wrap:wrap}
     .chip{background:#141a26;color:var(--muted);border:1px solid #263146;padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.9rem}
     .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
-    .card{background:var(--card);border:1px solid #222a3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease;position:relative}
     .card:hover{transform:translateY(-3px);border-color:#3b4b6b}
     .poster-box{position:relative;aspect-ratio:2/3;overflow:hidden;background:#1d2940;display:flex;align-items:center;justify-content:center}
     .poster-box .fallback-label{font-weight:800;letter-spacing:2px;font-size:1.05rem;color:#eef2f7;text-align:center;padding:12px}
     .poster-box img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
     .poster-box img.hidden{display:none}
+    .save-btn{position:absolute;top:8px;left:8px;z-index:4;background:rgba(11,14,20,.82);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 9px;font-size:.75rem;font-weight:700}
+    .save-btn.saved{background:var(--accent);border-color:var(--accent)}
     .card .p{padding:12px}
     .title{font-weight:700}
     .meta{color:var(--muted);font-size:.82rem;margin-top:4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
     .watched-badge{color:var(--ok);font-weight:600}
+
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
     .modal.open{display:flex}
     .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
@@ -54,7 +78,7 @@
     button.active{background:var(--accent);border-color:var(--accent)}
     button.watched{border-color:rgba(34,197,94,.65)}
     .imdb-btn{background:var(--imdb);color:#0b0e14;border-color:var(--imdb);font-weight:800}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
     .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
     .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
     .footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -83,6 +107,8 @@
     .bot-prompts button{font-size:.76rem;padding:5px 9px;border-radius:999px}
     .bot-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #222d42;background:#0e131d}
     .bot-form input{flex:1;min-width:0;border-radius:10px}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161f30;color:#fff;border:1px solid #354768;padding:9px 16px;border-radius:999px;font-size:.85rem;z-index:80;display:none}
+    .toast.show{display:block}
   </style>
 </head>
 <body>
@@ -111,11 +137,20 @@
   </div>
 </header>
 <main>
+  <section class="showcase" aria-label="2027 Vizyon Vitrini">
+    <div class="showcase-head">
+      <div class="showcase-title">2027 Vizyon Vitrini <span class="pill">Öne Çıkanlar</span></div>
+      <div class="stats" id="statsBar"></div>
+    </div>
+    <div class="rail" id="rail2027"></div>
+  </section>
+
   <div class="toolbar">
     <div class="filters" id="typeFilters">
       <button class="chip active" data-type="all">Tümü</button>
       <button class="chip" data-type="Film">Filmler</button>
       <button class="chip" data-type="Dizi">Diziler</button>
+      <button class="chip" data-type="watchlist">Listem</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <select id="genreSelect"><option value="all">Tüm Türler</option></select>
@@ -128,6 +163,7 @@
   </div>
   <div class="grid" id="grid"></div>
 </main>
+
 <div class="modal" id="modal">
   <div class="box">
     <div class="top">
@@ -135,7 +171,11 @@
         <strong id="mTitle" style="font-size:1.1rem;"></strong>
         <div class="sub" id="mMeta"></div>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="prevBtn" type="button" title="Önceki (←)">←</button>
+        <button id="nextBtn" type="button" title="Sonraki (→)">→</button>
+        <button id="saveModalBtn" type="button">Listeye Ekle</button>
+        <button id="copyLinkBtn" type="button">Linki Kopyala</button>
         <button id="unwatchBtn" type="button">İzlendi</button>
         <button id="closeBtn" type="button">Kapat</button>
       </div>
@@ -178,6 +218,8 @@
   </form>
 </aside>
 
+<div class="toast" id="toast"></div>
+
 <script>
 (function(){
   const grid = document.getElementById("grid");
@@ -191,6 +233,11 @@
   const imdbLink = document.getElementById("imdbLink");
   const similarGrid = document.getElementById("similarGrid");
   const unwatchBtn = document.getElementById("unwatchBtn");
+  const saveModalBtn = document.getElementById("saveModalBtn");
+  const copyLinkBtn = document.getElementById("copyLinkBtn");
+  const rail2027 = document.getElementById("rail2027");
+  const statsBar = document.getElementById("statsBar");
+  const toast = document.getElementById("toast");
 
   const items = [
     { id:"dune-messiah", title:"Dune: Messiah", label:"DUNE 3", grad:"linear-gradient(135deg,#6b3a16,#140b05)", poster:"dune-messiah.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Messiah", eps:[{id:"dm-1",label:"Fragman",vid:"FzXx-QQTPu0"}] },
@@ -228,10 +275,13 @@
   ];
 
   const WATCH_KEY = "filmkarnavali_watched_v1";
+  const LIST_KEY = "filmkarnavali_watchlist_v1";
   let watched = {};
+  let watchlist = [];
   try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
+  try { watchlist = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); } catch {}
 
-  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null, currentEpId = "";
+  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null, currentEpId = "", visibleList = [];
   [...new Set(items.map(i => i.genre))].forEach(g => {
     const o = document.createElement("option");
     o.value = g; o.textContent = g;
@@ -240,15 +290,38 @@
 
   const getWatchedCount = it => (it.eps || []).filter(ep => (watched[it.id] || {})[ep.id]).length;
   const hasTrailer = it => (it.eps || []).some(ep => Boolean(ep.vid));
+  const isSaved = id => watchlist.includes(id);
 
-  function saveWatched(){
-    try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {}
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
   }
 
-  function syncWatchedBtn(it){
+  function saveWatched(){ try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {} }
+  function saveWatchlist(){ try { localStorage.setItem(LIST_KEY, JSON.stringify(watchlist)); } catch {} }
+
+  function toggleWatchlist(id){
+    if (isSaved(id)) {
+      watchlist = watchlist.filter(x => x !== id);
+      showToast("Listeden çıkarıldı");
+    } else {
+      watchlist.push(id);
+      showToast("Listeye eklendi");
+    }
+    saveWatchlist();
+    renderStats();
+    if (currentModalItem && currentModalItem.id === id) syncModalButtons(currentModalItem);
+    render();
+  }
+
+  function syncModalButtons(it){
     const isWatched = getWatchedCount(it) > 0;
     unwatchBtn.classList.toggle("is-watched", isWatched);
     unwatchBtn.textContent = isWatched ? "İzlendi ✓" : "İzlendi";
+    saveModalBtn.textContent = isSaved(it.id) ? "Listede ✓" : "Listeye Ekle";
+    saveModalBtn.classList.toggle("active", isSaved(it.id));
   }
 
   function parseVid(raw){
@@ -257,6 +330,24 @@
     const id = str.split("&")[0];
     const tMatch = str.match(/[?&]?t=(\d+)/);
     return { id, start: tMatch ? Number(tMatch[1]) : 0 };
+  }
+
+  function renderStats(){
+    const total = items.length;
+    const ready = items.filter(hasTrailer).length;
+    const watchedItems = items.filter(it => getWatchedCount(it) > 0).length;
+    statsBar.innerHTML = `<span>Toplam: <strong>${total}</strong></span><span>Fragman: <strong>${ready}</strong></span><span>Listem: <strong>${watchlist.length}</strong></span><span>İzlendi: <strong>${watchedItems}</strong></span>`;
+  }
+
+  function renderRail(){
+    const featured = items.filter(i => i.year === 2027).slice(0, 10);
+    rail2027.innerHTML = featured.map(it => `<button type="button" class="rail-item" data-id="${it.id}"><strong>${it.title}</strong><span>${it.genre} • ${hasTrailer(it) ? "Fragman hazır" : "Bekleniyor"}</span></button>`).join("");
+    rail2027.querySelectorAll(".rail-item").forEach(btn => {
+      btn.onclick = () => {
+        const it = items.find(x => x.id === btn.dataset.id);
+        if (it) openItemModal(it);
+      };
+    });
   }
 
   function renderSimilar(it){
@@ -273,7 +364,7 @@
     });
   }
 
-  function openItemModal(it){
+  function openItemModal(it, syncHash = true){
     currentModalItem = it;
     document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
     document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : ""} • ${hasTrailer(it) ? "Fragman hazır" : "Resmi fragman bekleniyor"}`;
@@ -281,26 +372,36 @@
     const eps = it.eps || [];
     selectEpisode(it, eps[0] ? eps[0].id : "");
     renderSimilar(it);
-    syncWatchedBtn(it);
+    syncModalButtons(it);
+    if (syncHash) history.replaceState(null, "", `#film=${encodeURIComponent(it.id)}`);
     modal.classList.add("open");
+  }
+
+  function closeItemModal(){
+    modal.classList.remove("open");
+    player.src = "";
+    currentModalItem = null;
+    if (location.hash.startsWith("#film=")) history.replaceState(null, "", location.pathname + location.search);
   }
 
   function render(){
     const term = q.value.toLowerCase().trim();
     let list = items.filter(i =>
       (!customIds || customIds.includes(i.id)) &&
-      (activeType === "all" || i.type === activeType) &&
+      (activeType === "all" || (activeType === "watchlist" ? isSaved(i.id) : i.type === activeType)) &&
       (activeGenre === "all" || i.genre === activeGenre) &&
       (!term || i.title.toLowerCase().includes(term) || i.genre.toLowerCase().includes(term) || i.type.toLowerCase().includes(term))
     );
     if (activeSort === "imdb") list = [...list].sort((a,b) => (b.imdb || 0) - (a.imdb || 0));
     if (activeSort === "year") list = [...list].sort((a,b) => (b.year || 0) - (a.year || 0));
+    visibleList = list;
 
     grid.innerHTML = list.length ? list.map(it => {
       const eps = it.eps || [];
       const done = getWatchedCount(it), total = eps.length;
       const badge = done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
-      return `<div class="card" data-id="${it.id}"><div class="poster-box" style="background:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year}${it.imdb ? ` • IMDb ${it.imdb}` : ""}</span>${badge}</div></div></div>`;
+      const saved = isSaved(it.id);
+      return `<div class="card" data-id="${it.id}"><button type="button" class="save-btn ${saved ? "saved" : ""}" data-save="${it.id}">${saved ? "Listede ✓" : "+ Liste"}</button><div class="poster-box" style="background:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year}${it.imdb ? ` • IMDb ${it.imdb}` : ""}</span>${badge}</div></div></div>`;
     }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
   }
 
@@ -326,7 +427,7 @@
     externalWatch.href = id ? `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
     player.src = id ? `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ""}` : "";
     renderEpisodes(it);
-    syncWatchedBtn(it);
+    syncModalButtons(it);
   }
 
   unwatchBtn.onclick = () => {
@@ -342,12 +443,33 @@
       watched[it.id] = map;
     }
     saveWatched();
-    syncWatchedBtn(it);
+    renderStats();
+    syncModalButtons(it);
     renderEpisodes(it);
     render();
   };
 
+  saveModalBtn.onclick = () => { if (currentModalItem) toggleWatchlist(currentModalItem.id); };
+
+  copyLinkBtn.onclick = async () => {
+    if (!currentModalItem) return;
+    const url = `${location.origin}${location.pathname}#film=${encodeURIComponent(currentModalItem.id)}`;
+    try { await navigator.clipboard.writeText(url); showToast("Bağlantı kopyalandı"); }
+    catch { showToast(url); }
+  };
+
+  function stepModal(delta){
+    if (!currentModalItem || !visibleList.length) return;
+    const idx = visibleList.findIndex(x => x.id === currentModalItem.id);
+    const nextIdx = (idx + delta + visibleList.length) % visibleList.length;
+    openItemModal(visibleList[nextIdx]);
+  }
+  document.getElementById("prevBtn").onclick = () => stepModal(-1);
+  document.getElementById("nextBtn").onclick = () => stepModal(1);
+
   grid.onclick = e => {
+    const saveEl = e.target.closest("[data-save]");
+    if (saveEl) { e.stopPropagation(); toggleWatchlist(saveEl.dataset.save); return; }
     const card = e.target.closest(".card"); if (!card) return;
     const it = items.find(x => x.id === card.dataset.id); if (!it) return;
     openItemModal(it);
@@ -358,6 +480,7 @@
       document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
       btn.classList.add("active");
       activeType = btn.dataset.type;
+      customIds = null;
       render();
     };
   });
@@ -365,8 +488,15 @@
   genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
   sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
   q.oninput = () => { customIds = null; render(); };
-  document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
-  modal.onclick = e => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
+  document.getElementById("closeBtn").onclick = closeItemModal;
+  modal.onclick = e => { if (e.target === modal) closeItemModal(); };
+
+  document.addEventListener("keydown", e => {
+    if (!modal.classList.contains("open")) return;
+    if (e.key === "Escape") closeItemModal();
+    if (e.key === "ArrowLeft") stepModal(-1);
+    if (e.key === "ArrowRight") stepModal(1);
+  });
 
   const botDrawer = document.getElementById("botDrawer");
   const botMessages = document.getElementById("botMessages");
@@ -469,7 +599,15 @@
   document.querySelectorAll("#botPrompts button").forEach(b => { b.onclick = () => handleBotQuery(b.dataset.prompt); });
   botForm.onsubmit = e => { e.preventDefault(); const v = botInput.value; botInput.value = ""; handleBotQuery(v); };
 
+  renderStats();
+  renderRail();
   render();
+
+  const hashMatch = location.hash.match(/^#film=(.+)$/);
+  if (hashMatch) {
+    const target = items.find(i => i.id === decodeURIComponent(hashMatch[1]));
+    if (target) openItemModal(target, false);
+  }
 })();
 </script>
 </body>
