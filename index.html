@@ -411,6 +411,9 @@
   const WATCH_KEY = "filmkarnavali_watched_v1";
   const LIST_KEY = "filmkarnavali_watchlist_v1";
   const COMMENTS_KEY = "filmkarnavali_comments_v1";
+  const SUPABASE_URL = "https://vmhumssxvfjkwlfydvsq.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_x1uYvVEWvtZAuT4xNjnI9Q_UL8qUw0K";
+
   let watched = {};
   let watchlist = [];
   let commentsByItem = {};
@@ -423,6 +426,7 @@
   const commentText = document.getElementById("commentText");
   const commentList = document.getElementById("commentList");
   const commentsTitle = document.getElementById("commentsTitle");
+  const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
   let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null, currentEpId = "", visibleList = [];
   [...new Set(items.map(i => i.genre))].forEach(g => {
@@ -450,30 +454,100 @@
   function saveWatchlist(){ try { localStorage.setItem(LIST_KEY, JSON.stringify(watchlist)); } catch {} }
   function saveComments(){ try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsByItem)); } catch {} }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+  function formatDate(iso){
+    const d = iso ? new Date(iso) : new Date();
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("tr-TR");
+  }
 
-  function renderComments(it){
-    const list = commentsByItem[it.id] || [];
+  function paintComments(list){
     commentsTitle.textContent = `Yorumlar (${list.length})`;
     if (!list.length) {
       commentList.innerHTML = '<div class="comment-empty">İlk yorumu sen yaz.</div>';
       return;
     }
-    commentList.innerHTML = list.map(c => `<div class="comment-item"><div class="comment-head"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.date)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("");
+    commentList.innerHTML = list.map(c =>
+      `<div class="comment-item"><div class="comment-head"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.date)}</span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`
+    ).join("");
   }
 
-  commentForm.onsubmit = e => {
+  async function fetchRemoteComments(itemId){
+    const url = `${SUPABASE_URL}/rest/v1/comments?item_id=eq.${encodeURIComponent(itemId)}&select=author_name,body,created_at&order=created_at.desc&limit=50`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    if (!res.ok) throw new Error("Yorumlar alınamadı");
+    const rows = await res.json();
+    return rows.map(r => ({
+      name: r.author_name,
+      text: r.body,
+      date: formatDate(r.created_at)
+    }));
+  }
+
+  async function insertRemoteComment(itemId, name, text){
+    const url = `${SUPABASE_URL}/rest/v1/comments`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({ item_id: itemId, author_name: name, body: text })
+    });
+    if (!res.ok) throw new Error("Yorum kaydedilemedi");
+  }
+
+  async function renderComments(it){
+    const localList = commentsByItem[it.id] || [];
+    paintComments(localList);
+    if (!hasSupabase) return;
+    try {
+      const remoteList = await fetchRemoteComments(it.id);
+      commentsByItem[it.id] = remoteList;
+      saveComments();
+      if (currentModalItem && currentModalItem.id === it.id) {
+        paintComments(remoteList);
+      }
+    } catch {}
+  }
+
+  commentForm.onsubmit = async e => {
     e.preventDefault();
     if (!currentModalItem) return;
+    const itemId = currentModalItem.id;
     const name = commentName.value.trim();
     const text = commentText.value.trim();
     if (!name || !text) return;
-    const list = commentsByItem[currentModalItem.id] || [];
-    list.unshift({ name, text, date: new Date().toLocaleDateString("tr-TR") });
-    commentsByItem[currentModalItem.id] = list.slice(0, 50);
-    saveComments();
-    commentText.value = "";
-    renderComments(currentModalItem);
-    showToast("Yorum eklendi");
+
+    const submitBtn = commentForm.querySelector("button[type='submit']");
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      if (hasSupabase) {
+        await insertRemoteComment(itemId, name, text);
+        const remoteList = await fetchRemoteComments(itemId);
+        commentsByItem[itemId] = remoteList;
+        saveComments();
+        if (currentModalItem && currentModalItem.id === itemId) paintComments(remoteList);
+      } else {
+        const list = commentsByItem[itemId] || [];
+        list.unshift({ name, text, date: formatDate() });
+        commentsByItem[itemId] = list.slice(0, 50);
+        saveComments();
+        if (currentModalItem && currentModalItem.id === itemId) paintComments(commentsByItem[itemId]);
+      }
+      commentText.value = "";
+      showToast("Yorum eklendi");
+    } catch {
+      showToast("Yorum gönderilemedi");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   };
 
   function toggleWatchlist(id){
