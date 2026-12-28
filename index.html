@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Film Karnavalı</title>
   <style>
-    :root{--bg:#0b0e14;--card:#141a26;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914;--ok:#22c55e}
+    :root{--bg:#0b0e14;--card:#141a26;--text:#eef2f7;--muted:#94a3b8;--accent:#e50914;--ok:#22c55e;--soon:#f59e0b}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
     header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid #222a3a;position:sticky;top:0;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);z-index:20}
@@ -29,10 +29,12 @@
     .poster-box .fallback-label{font-weight:800;letter-spacing:2px;font-size:1.05rem;color:#eef2f7;text-align:center;padding:12px}
     .poster-box img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block}
     .poster-box img.hidden{display:none}
+    .pill{position:absolute;top:10px;left:10px;z-index:3;background:rgba(245,158,11,.92);color:#0b0e14;font-weight:800;font-size:.72rem;padding:3px 8px;border-radius:999px;letter-spacing:.4px}
     .card .p{padding:12px}
     .title{font-weight:700}
     .meta{color:var(--muted);font-size:.82rem;margin-top:4px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
     .watched-badge{color:var(--ok);font-weight:600}
+    .soon-badge{color:var(--soon);font-weight:600}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
     .modal.open{display:flex}
     .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
@@ -78,6 +80,7 @@
       <button class="chip active" data-type="all">Tümü</button>
       <button class="chip" data-type="Film">Filmler</button>
       <button class="chip" data-type="Dizi">Diziler</button>
+      <button class="chip" data-type="upcoming">Yakında</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <select id="genreSelect"><option value="all">Tüm Türler</option></select>
@@ -102,8 +105,8 @@
     <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     <div class="fallback-player" id="fallbackPlayer">
       <strong id="fbTitle">Bu içerik gömülü oynatıcıya kapalı</strong>
-      <span>Yayıncı dış sitede oynatmayı engellediği için videoyu doğrudan YouTube'da açabilirsin.</span>
-      <a class="ext-btn" id="fbWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
+      <span id="fbDesc">Yayıncı dış sitede oynatmayı engellediği veya fragman henüz eklenmediği için YouTube'da arayabilirsin.</span>
+      <a class="ext-btn" id="fbWatch" href="#" target="_blank" rel="noopener">YouTube'da Aç ↗</a>
     </div>
     <div class="modal-footer">
       <div class="eps" id="eps"></div>
@@ -115,6 +118,12 @@
 (function(){
   const grid = document.getElementById("grid");
   const items = [
+    { id:"dune-messiah", title:"Dune: Messiah", label:"DUNE 3", grad:"linear-gradient(135deg,#6b3a16,#140b05)", poster:"dune-messiah.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, upcoming:true, episodes:[{id:"dm-1",label:"Fragman",vid:"",watchUrl:"https://www.youtube.com/results?search_query=Dune+Messiah+trailer"}] },
+    { id:"avengers-doomsday", title:"Avengers: Doomsday", label:"DOOMSDAY", grad:"linear-gradient(135deg,#1d4ed8,#091024)", poster:"avengers-doomsday.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, upcoming:true, episodes:[{id:"ad-1",label:"Fragman",vid:"",watchUrl:"https://www.youtube.com/results?search_query=Avengers+Doomsday+trailer"}] },
+    { id:"spider-man-bnd", title:"Spider-Man: Brand New Day", label:"SPIDER-MAN", grad:"linear-gradient(135deg,#991b1b,#190707)", poster:"spider-man-brand-new-day.jpg", type:"Film", genre:"Aksiyon", year:2027, imdb:0, upcoming:true, episodes:[{id:"sm-1",label:"Fragman",vid:"",watchUrl:"https://www.youtube.com/results?search_query=Spider-Man+Brand+New+Day+trailer"}] },
+    { id:"project-hail-mary", title:"Project Hail Mary", label:"HAIL MARY", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"project-hail-mary.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, upcoming:true, episodes:[{id:"phm-1",label:"Fragman",vid:"",watchUrl:"https://www.youtube.com/results?search_query=Project+Hail+Mary+trailer"}] },
+    { id:"mandalorian-grogu", title:"The Mandalorian & Grogu", label:"MANDALORIAN", grad:"linear-gradient(135deg,#78350f,#180c04)", poster:"the-mandalorian-grogu.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, upcoming:true, episodes:[{id:"mg-1",label:"Fragman",vid:"",watchUrl:"https://www.youtube.com/results?search_query=The+Mandalorian+and+Grogu+trailer"}] },
+    { id:"hotd-s3", title:"House of the Dragon", label:"HOTD S3", grad:"linear-gradient(135deg,#7f1d1d,#140606)", poster:"house-of-the-dragon.jpg", type:"Dizi", genre:"Fantastik", year:2027, imdb:8.4, upcoming:true, episodes:[{id:"hotd-1",label:"S03E01",vid:"",watchUrl:"https://www.youtube.com/results?search_query=House+of+the+Dragon+season+3+trailer"}] },
     { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, episodes:[{id:"d2-1",label:"Fragman",vid:"Way9Dexny3w"}] },
     { id:"oppenheimer", title:"Oppenheimer", label:"OPPENHEIMER", grad:"linear-gradient(135deg,#5a2614,#140b08)", poster:"oppenheimer.jpg", type:"Film", genre:"Biyografi", year:2023, imdb:8.3, episodes:[{id:"opp-1",label:"Fragman",vid:"uYPbbksJxIg"}] },
     { id:"the-batman", title:"The Batman", label:"BATMAN", grad:"linear-gradient(135deg,#2c1e40,#0c0912)", poster:"batman.jpg", type:"Film", genre:"Aksiyon", year:2022, imdb:7.8, episodes:[{id:"bat-1",label:"Fragman",vid:"mqqft2x_Aa4"}] },
@@ -141,6 +150,7 @@
   const player = document.getElementById("player");
   const fallbackPlayer = document.getElementById("fallbackPlayer");
   const fbTitle = document.getElementById("fbTitle");
+  const fbDesc = document.getElementById("fbDesc");
   const fbWatch = document.getElementById("fbWatch");
   const epsEl = document.getElementById("eps");
   const externalWatch = document.getElementById("externalWatch");
@@ -158,25 +168,30 @@
 
   function render(){
     const term = q.value.toLowerCase().trim();
-    let list = items.filter(i =>
-      (activeType === "all" || i.type === activeType) &&
-      (activeGenre === "all" || i.genre === activeGenre) &&
-      (!term || i.title.toLowerCase().includes(term) || i.genre.toLowerCase().includes(term))
-    );
+    let list = items.filter(i => {
+      const okType = activeType === "all" || (activeType === "upcoming" ? Boolean(i.upcoming) : i.type === activeType);
+      const okGenre = activeGenre === "all" || i.genre === activeGenre;
+      const okTerm = !term || i.title.toLowerCase().includes(term) || i.genre.toLowerCase().includes(term) || i.type.toLowerCase().includes(term);
+      return okType && okGenre && okTerm;
+    });
     if (activeSort === "imdb") list = [...list].sort((a,b) => b.imdb - a.imdb);
     if (activeSort === "year") list = [...list].sort((a,b) => b.year - a.year);
 
     grid.innerHTML = list.length ? list.map(it => {
       const done = getWatchedCount(it), total = it.episodes.length;
-      const badge = done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+      const imdbText = it.imdb ? ` • IMDb ${it.imdb}` : " • Yakında";
+      const badge = it.upcoming
+        ? `<span class="soon-badge">Yakında (${it.year})</span>`
+        : (done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`);
       return `<div class="card" data-id="${it.id}">
         <div class="poster-box" style="background:${it.grad}">
+          ${it.upcoming ? '<span class="pill">YAKINDA</span>' : ''}
           <span class="fallback-label">${it.label}</span>
           <img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')">
         </div>
         <div class="p">
           <div class="title">${it.title}</div>
-          <div class="meta"><span>${it.type} • ${it.year} • IMDb ${it.imdb}</span>${badge}</div>
+          <div class="meta"><span>${it.type} • ${it.year}${imdbText}</span>${badge}</div>
         </div>
       </div>`;
     }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
@@ -192,6 +207,9 @@
       player.src = "";
       player.style.display = "none";
       fbTitle.textContent = `${it.title} (${it.year}) — ${ep.label}`;
+      fbDesc.textContent = it.upcoming
+        ? "Bu yapım yakında listesinde; resmi fragman ve güncellemeleri YouTube üzerinden kontrol edebilirsin."
+        : "Yayıncı dış sitede oynatmayı engellediği için videoyu doğrudan YouTube'da açabilirsin.";
       fallbackPlayer.style.display = "flex";
     } else {
       fallbackPlayer.style.display = "none";
@@ -221,7 +239,7 @@
     const it = items.find(x => x.id === card.dataset.id);
     if (!it) return;
     document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
-    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre} • IMDb ${it.imdb}`;
+    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : " • Yakında"}`;
     const next = it.episodes.find(ep => !(watched[it.id] || {})[ep.id]) || it.episodes[0];
     selectEpisode(it, next.id);
     modal.classList.add("open");
