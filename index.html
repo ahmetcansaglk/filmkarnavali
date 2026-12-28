@@ -145,6 +145,20 @@
     .bot-form input{flex:1;min-width:0;border-radius:10px}
     .toast{left:50%;bottom:24px;transform:translateX(-50%);background:#161f30;color:#fff;border:1px solid #354768;padding:9px 16px;border-radius:999px;font-size:.85rem;z-index:80;display:none}
     .toast.show{display:block}
+
+    .site-footer{position:relative;z-index:2;border-top:1px solid var(--line);background:rgba(12,13,20,.96);margin-top:44px;padding:34px 20px 28px}
+    .footer-inner{max-width:1200px;margin:0 auto}
+    .footer-top{display:flex;gap:48px;flex-wrap:wrap;align-items:flex-start;padding-bottom:24px;border-bottom:1px solid #262b3b}
+    .footer-brand{max-width:340px}
+    .footer-desc{color:var(--muted);font-size:.86rem;line-height:1.5;margin:12px 0 0}
+    .footer-col h4{margin:0 0 12px;font-size:.98rem;color:var(--text)}
+    .footer-links{display:flex;flex-direction:column;gap:8px}
+    .footer-links a{color:var(--muted);text-decoration:none;font-size:.88rem;transition:color .15s ease}
+    .footer-links a:hover{color:#fff}
+    .footer-bottom{padding-top:18px;color:var(--muted);font-size:.84rem;line-height:1.6}
+    .footer-bottom strong{color:var(--text)}
+    .footer-bottom a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+    .footer-bottom a:hover{color:var(--imdb)}
   </style>
 </head>
 <body>
@@ -210,6 +224,46 @@
   </div>
   <div class="grid" id="grid"></div>
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="logo" href="./">
+          <svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M50 10 L20 38 L80 38 Z" fill="#e50914"/>
+            <path d="M50 10 L35 38 L65 38 Z" fill="#facc15"/>
+            <rect x="24" y="38" width="52" height="18" rx="4" fill="#141a26" stroke="#e50914" stroke-width="2.5"/>
+            <circle cx="38" cy="47" r="4" fill="#facc15"/>
+            <circle cx="62" cy="47" r="4" fill="#facc15"/>
+            <path d="M14 66 Q50 52 86 66 Q76 88 50 82 Q24 88 14 66 Z" fill="#0b0e14" stroke="#facc15" stroke-width="2.8"/>
+            <circle cx="28" cy="69" r="3" fill="#eef2f7"/>
+            <circle cx="43" cy="70" r="3" fill="#eef2f7"/>
+            <circle cx="57" cy="70" r="3" fill="#eef2f7"/>
+            <circle cx="72" cy="69" r="3" fill="#eef2f7"/>
+          </svg>
+          <div class="logo-text">
+            <div class="logo-title">Film<span>Karnavalı</span></div>
+            <div class="logo-sub">Film &amp; Dizi Dünyası</div>
+          </div>
+        </a>
+        <p class="footer-desc">Film Karnavalı | Fragman, Dizi ve 2027 Vizyon Vitrini</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Yardım</h4>
+        <div class="footer-links">
+          <a href="mailto:ahmetcansaglk@gmail.com">İletişim (ahmetcansaglk@gmail.com)</a>
+          <a href="https://github.com/ahmetcansaglk/filmkarnavali" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <strong>Film Karnavalı</strong>, en yeni filmleri, popüler dizileri ve 2027 vizyon fragmanlarını tek yerde toplayan bir keşif ve takip vitrinidir. Telif hakkı ihlali düşündüğünüz içerikler veya önerileriniz için lütfen <a href="mailto:ahmetcansaglk@gmail.com">iletişim adresimizden (ahmetcansaglk@gmail.com)</a> bizimle iletişime geçin.
+    </div>
+  </div>
+</footer>
 
 <div class="modal" id="modal">
   <div class="box">
