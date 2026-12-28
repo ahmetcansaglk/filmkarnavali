@@ -57,9 +57,16 @@
     .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
     .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
     .footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .similar{margin-top:18px;padding-top:14px;border-top:1px solid #253046}
+    .similar-title{font-size:.88rem;color:var(--muted);margin-bottom:10px;font-weight:600}
+    .similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .sim-card{background:#101520;border:1px solid #263248;border-radius:10px;padding:9px;cursor:pointer;text-align:left}
+    .sim-card:hover{border-color:var(--accent)}
+    .sim-card strong{display:block;font-size:.86rem}
+    .sim-card span{color:var(--muted);font-size:.76rem}
     .empty{color:var(--muted);padding:32px 0;text-align:center;grid-column:1/-1}
 
-    .bot-drawer{position:fixed;right:20px;bottom:20px;width:min(390px,calc(100vw - 40px));max-height:min(620px,calc(100vh - 90px));background:#121824;border:1px solid #2e3b54;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;z-index:60}
+    .bot-drawer{position:fixed;right:20px;bottom:20px;width:min(410px,calc(100vw - 40px));max-height:min(640px,calc(100vh - 90px));background:#121824;border:1px solid #2e3b54;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;z-index:60}
     .bot-drawer.open{display:flex}
     .bot-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #222d42;background:#161e2d}
     .bot-messages{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -127,7 +134,10 @@
         <strong id="mTitle" style="font-size:1.1rem;"></strong>
         <div class="sub" id="mMeta"></div>
       </div>
-      <button id="closeBtn" type="button">Kapat</button>
+      <div style="display:flex;gap:8px;">
+        <button id="unwatchBtn" type="button">İzlemedim Yap</button>
+        <button id="closeBtn" type="button">Kapat</button>
+      </div>
     </div>
     <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     <div class="modal-footer">
@@ -137,6 +147,10 @@
         <a class="ext-btn" id="externalWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
       </div>
     </div>
+    <div class="similar">
+      <div class="similar-title">Benzer Yapımlar</div>
+      <div class="similar-grid" id="similarGrid"></div>
+    </div>
   </div>
 </div>
 
@@ -144,6 +158,7 @@
   <div class="bot-head">
     <strong>Film Robotu</strong>
     <div style="display:flex;gap:6px;">
+      <button id="randomPickBtn" type="button" style="padding:5px 9px;font-size:.78rem;">Kararsızım</button>
       <button id="resetGridBtn" type="button" style="padding:5px 9px;font-size:.78rem;">Sıfırla</button>
       <button id="closeBotBtn" type="button" style="padding:5px 9px;font-size:.78rem;">✕</button>
     </div>
@@ -151,12 +166,13 @@
   <div class="bot-messages" id="botMessages"></div>
   <div class="bot-prompts" id="botPrompts">
     <button type="button" data-prompt="bilim kurgu film">Bilim Kurgu</button>
-    <button type="button" data-prompt="aksiyon 2027">Aksiyon 2027</button>
-    <button type="button" data-prompt="yüksek imdb dizi">Yüksek IMDb Dizi</button>
+    <button type="button" data-prompt="2027 korku">2027 Korku</button>
+    <button type="button" data-prompt="fragmanı hazır">Fragmanı Hazır</button>
+    <button type="button" data-prompt="8.5 üstü">8.5+ IMDb</button>
     <button type="button" data-prompt="izlemediklerim">İzlemediklerim</button>
   </div>
   <form class="bot-form" id="botForm">
-    <input id="botInput" type="text" placeholder="Örn: korku, 2027, dizi..." autocomplete="off">
+    <input id="botInput" type="text" placeholder="Örn: 2027 aksiyon, 8.5 üstü dizi..." autocomplete="off">
     <button type="submit" class="active">Bul</button>
   </form>
 </aside>
@@ -172,6 +188,8 @@
   const epsEl = document.getElementById("eps");
   const externalWatch = document.getElementById("externalWatch");
   const imdbLink = document.getElementById("imdbLink");
+  const similarGrid = document.getElementById("similarGrid");
+  const unwatchBtn = document.getElementById("unwatchBtn");
 
   const items = [
     { id:"dune-messiah", title:"Dune: Messiah", label:"DUNE 3", grad:"linear-gradient(135deg,#6b3a16,#140b05)", poster:"dune-messiah.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Dune%20Messiah", eps:[{id:"dm-1",label:"Fragman",vid:"FzXx-QQTPu0"}] },
@@ -191,7 +209,7 @@
     { id:"a-quiet-place-3", title:"A Quiet Place Part III", label:"QUIET PLACE 3", grad:"linear-gradient(135deg,#475569,#020617)", poster:"quiet-place-3.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=A%20Quiet%20Place%20Part%20III", eps:[{id:"aqp3-1",label:"Fragman",vid:"Vn41LQAhHLU"}] },
     { id:"the-simpsons-movie-2", title:"The Simpsons vs. the Future", label:"SIMPSONS", grad:"linear-gradient(135deg,#eab308,#713f12)", poster:"simpsons-movie.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Simpsons%20Movie%202", eps:[{id:"simp-1",label:"Fragman",vid:"mbkjiQ4JYnw"}] },
     { id:"the-conjuring-first-communion", title:"The Conjuring: First Communion", label:"CONJURING", grad:"linear-gradient(135deg,#581c87,#09090b)", poster:"conjuring.jpg", type:"Film", genre:"Korku", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Conjuring%20First%20Communion", eps:[{id:"cnj-1",label:"Fragman",vid:"rbxSaQNEM98"}] },
-    { id:"lotr-hunt-for-gollum", title:"LOTR: The Hunt for Gollum", label:"GOLLUM", grad:"linear-gradient(135deg,#3f3f46,#09090b)", poster:"lotr-hunt-for-gollum.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Lord%20of%20the%20Rings%20The%20Hunt%20for%20Gollum", eps:[{id:"lotr-1",label:"Fragman",vid:"xzusELQ8lJU"}] },
+    { id:"lotr-hunt-for-gollum", title:"LOTR: The Hunt for Gollum", label:"GOLLUM", grad:"linear-gradient(135deg,#3f3f46,#09090b)", poster:"hunt-for-gollum.jpg", type:"Film", genre:"Fantastik", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=The%20Lord%20of%20the%20Rings%20The%20Hunt%20for%20Gollum", eps:[{id:"lotr-1",label:"Fragman",vid:"xzusELQ8lJU"}] },
     { id:"gatto-2027", title:"Gatto", label:"GATTO", grad:"linear-gradient(135deg,#334155,#0f172a)", poster:"gatto.jpg", type:"Film", genre:"Animasyon", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Gatto%202027", eps:[{id:"gatto-1",label:"Fragman",vid:"fq7Q-dtIZeM&t=2s"}] },
     { id:"godzilla-kong-supernova", title:"Godzilla x Kong: Supernova", label:"SUPERNOVA", grad:"linear-gradient(135deg,#0f766e,#061c1a)", poster:"godzilla-kong-supernova.jpg", type:"Film", genre:"Bilim Kurgu", year:2027, imdb:0, imdbUrl:"https://www.imdb.com/find/?q=Godzilla%20x%20Kong%20Supernova", eps:[{id:"gks-1",label:"Fragman",vid:"7-H5jiGZeTM&t=5s"}] },
     { id:"dune-part-two", title:"Dune: Part Two", label:"DUNE 2", grad:"linear-gradient(135deg,#4a2c14,#120c08)", poster:"dune-part-two.jpg", type:"Film", genre:"Bilim Kurgu", year:2024, imdb:8.5, imdbUrl:"https://www.imdb.com/title/tt15239678/", eps:[{id:"d2-1",label:"Fragman",vid:"Way9Dexny3w"}] },
@@ -205,14 +223,14 @@
     { id:"the-dark-knight", title:"The Dark Knight", label:"DARK KNIGHT", grad:"linear-gradient(135deg,#24303c,#0a0d12)", poster:"dark-knight.jpg", type:"Film", genre:"Aksiyon", year:2008, imdb:9.0, imdbUrl:"https://www.imdb.com/title/tt0468569/", eps:[{id:"tdk-1",label:"Fragman",vid:"EXeTwQWrcwY"}] },
     { id:"breaking-bad", title:"Breaking Bad", label:"BREAKING BAD", grad:"linear-gradient(135deg,#1f4d36,#09140e)", poster:"breaking-bad.jpg", type:"Dizi", genre:"Dram", year:2008, imdb:9.5, imdbUrl:"https://www.imdb.com/title/tt0903747/", eps:[{id:"bb-1",label:"Fragman",vid:"HhesaQXLuRY"}] },
     { id:"dark", title:"Dark", label:"DARK", grad:"linear-gradient(135deg,#3b2f1e,#110d07)", poster:"dark.jpg", type:"Dizi", genre:"Gizem", year:2017, imdb:8.7, imdbUrl:"https://www.imdb.com/title/tt5753856/", eps:[{id:"dark-1",label:"Fragman",vid:"rrwycJ08PSA"}] },
-    { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, imdbUrl:"https://www.imdb.com/title/tt14688458/", eps:[{id:"silo-1",label:"Fragman",vid:"8ZYhuvIv1pA"}]}
+    { id:"silo", title:"Silo", label:"SILO", grad:"linear-gradient(135deg,#2f3e46,#0c1114)", poster:"silo.jpg", type:"Dizi", genre:"Bilim Kurgu", year:2023, imdb:8.1, imdbUrl:"https://www.imdb.com/title/tt14688458/", eps:[{id:"silo-1",label:"Fragman",vid:"8ZYhuvIv1pA"}] }
   ];
 
   const WATCH_KEY = "filmkarnavali_watched_v1";
   let watched = {};
   try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
 
-  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null;
+  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null;
   [...new Set(items.map(i => i.genre))].forEach(g => {
     const o = document.createElement("option");
     o.value = g; o.textContent = g;
@@ -220,14 +238,39 @@
   });
 
   const getWatchedCount = it => (it.eps || []).filter(ep => (watched[it.id] || {})[ep.id]).length;
+  const hasTrailer = it => (it.eps || []).some(ep => Boolean(ep.vid));
+
+  function parseVid(raw){
+    if (!raw) return { id:"", start:0 };
+    const str = String(raw);
+    const id = str.split("&")[0];
+    const tMatch = str.match(/[?&]?t=(\d+)/);
+    return { id, start: tMatch ? Number(tMatch[1]) : 0 };
+  }
+
+  function renderSimilar(it){
+    const pool = items
+      .filter(x => x.id !== it.id)
+      .sort((a,b) => (b.genre === it.genre ? 2 : 0) + (b.type === it.type ? 1 : 0) - ((a.genre === it.genre ? 2 : 0) + (a.type === it.type ? 1 : 0)))
+      .slice(0, 4);
+    similarGrid.innerHTML = pool.map(s => `<button type="button" class="sim-card" data-id="${s.id}"><strong>${s.title}</strong><span>${s.type} • ${s.genre} • ${s.year}</span></button>`).join("");
+    similarGrid.querySelectorAll(".sim-card").forEach(btn => {
+      btn.onclick = () => {
+        const nextIt = items.find(x => x.id === btn.dataset.id);
+        if (nextIt) openItemModal(nextIt);
+      };
+    });
+  }
 
   function openItemModal(it){
+    currentModalItem = it;
     document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
-    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : ""}`;
+    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : ""} • ${hasTrailer(it) ? "Fragman hazır" : "Resmi fragman bekleniyor"}`;
     imdbLink.href = it.imdbUrl || `https://www.imdb.com/find/?q=${encodeURIComponent(it.title)}`;
     const eps = it.eps || [];
     const next = eps.find(ep => !(watched[it.id] || {})[ep.id]) || eps[0];
     selectEpisode(it, next ? next.id : "");
+    renderSimilar(it);
     modal.classList.add("open");
   }
 
@@ -246,15 +289,16 @@
       const eps = it.eps || [];
       const done = getWatchedCount(it), total = eps.length;
       const badge = done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
-      return `<div class="card" data-id="${it.id}"><div class="poster-box" style="background:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year}${it.imdb ? ` • IMDb ${it.imdb}` : ""}</span>${badge}</div></div></div>`;
+      return `<div class="card" data-id="${it.id}"><div class="poster-box" style="background:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year}${it.imdb ? ` • IMDb ${it.imdb}` : ""}</span>${badge}</div></div></div>`;
     }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
   }
 
   function selectEpisode(it, epId){
     const eps = it.eps || [];
     const ep = eps.find(e => e.id === epId) || eps[0] || { id:"default", label:"Fragman", vid:"" };
-    externalWatch.href = ep.vid ? `https://www.youtube.com/watch?v=${ep.vid}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
-    player.src = ep.vid ? `https://www.youtube-nocookie.com/embed/${ep.vid}` : "";
+    const { id, start } = parseVid(ep.vid);
+    externalWatch.href = id ? `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
+    player.src = id ? `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ""}` : "";
     watched[it.id] = { ...(watched[it.id] || {}), [ep.id]: true };
     try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {}
     epsEl.innerHTML = "";
@@ -269,6 +313,14 @@
     });
     render();
   }
+
+  unwatchBtn.onclick = () => {
+    if (!currentModalItem) return;
+    delete watched[currentModalItem.id];
+    try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {}
+    render();
+    openItemModal(currentModalItem);
+  };
 
   grid.onclick = e => {
     const card = e.target.closest(".card"); if (!card) return;
@@ -322,27 +374,41 @@
     const wantsDizi = /\bdizi\b/.test(text);
     const wantsFilm = /\bfilm\b/.test(text);
     const wantsUnwatched = /izleme|yeni|görmed/.test(text);
+    const wantsReady = /fragman|hazır|video|oynat/.test(text);
+    const wantsOld = /eski|klasik/.test(text);
     const yearMatch = text.match(/\b(200[0-9]|201[0-9]|202[0-9])\b/);
-    const minImdb = /yüksek|imdb|iyi|efsane/.test(text) ? 8.3 : 0;
+    const imdbNumMatch = text.match(/(\d+(?:\.\d+)?)\s*(\+|üstü|üzeri)?/);
+    const minImdb = imdbNumMatch && Number(imdbNumMatch[1]) >= 5 && Number(imdbNumMatch[1]) <= 10 ? Number(imdbNumMatch[1]) : (/yüksek|imdb|iyi|efsane/.test(text) ? 8.3 : 0);
 
     const genres = [...new Set(items.map(i => i.genre))];
     const matchedGenres = genres.filter(g => text.includes(g.toLowerCase()));
 
-    const scored = items.map(it => {
-      let score = 0;
-      if (wantsDizi && it.type === "Dizi") score += 4;
-      if (wantsFilm && it.type === "Film") score += 4;
-      if (matchedGenres.includes(it.genre)) score += 6;
-      if (yearMatch && it.year === Number(yearMatch[1])) score += 5;
-      if (minImdb && (it.imdb || 0) >= minImdb) score += 3;
-      if (wantsUnwatched && getWatchedCount(it) === 0) score += 3;
+    let pool = [...items];
+    if (wantsDizi) pool = pool.filter(i => i.type === "Dizi");
+    if (wantsFilm) pool = pool.filter(i => i.type === "Film");
+    if (matchedGenres.length) pool = pool.filter(i => matchedGenres.includes(i.genre));
+    if (yearMatch) pool = pool.filter(i => i.year === Number(yearMatch[1]));
+    if (minImdb) pool = pool.filter(i => (i.imdb || 0) >= minImdb);
+    if (wantsUnwatched) pool = pool.filter(i => getWatchedCount(i) === 0);
+    if (wantsReady) pool = pool.filter(i => hasTrailer(i));
+
+    const scored = pool.map(it => {
+      let score = 1;
+      if (wantsOld && it.year <= 2015) score += 4;
       text.split(/\s+/).forEach(tok => {
         if (tok.length > 2 && it.title.toLowerCase().includes(tok)) score += 5;
       });
       return { it, score };
-    }).filter(x => x.score > 0 || text === "öner" || text === "hepsi");
+    });
 
-    scored.sort((a,b) => b.score - a.score || (b.it.imdb || 0) - (a.it.imdb || 0));
+    if (pool.length === items.length && !["öner","hepsi","rastgele"].includes(text)) {
+      const tokens = text.split(/\s+/).filter(t => t.length > 2);
+      const tokenHits = items.filter(it => tokens.some(t => it.title.toLowerCase().includes(t) || it.genre.toLowerCase().includes(t)));
+      if (!tokenHits.length) return [];
+      return tokenHits.slice(0, 6);
+    }
+
+    scored.sort((a,b) => b.score - a.score || (b.it.imdb || 0) - (a.it.imdb || 0) || (b.it.year || 0) - (a.it.year || 0));
     return scored.slice(0, 6).map(x => x.it);
   }
 
@@ -351,23 +417,30 @@
     appendMsg("user", text);
     const picks = matchMovies(text);
     if (!picks.length) {
-      appendMsg("bot", "Bu isteğe tam uyan kayıt bulamadım; 'bilim kurgu', 'aksiyon 2027', 'yüksek imdb dizi' veya 'izlemediklerim' deneyebilirsin.");
+      appendMsg("bot", "Bu kombinasyona uyan içerik bulamadım. '2027 korku', '8.5 üstü', 'fragmanı hazır' veya 'izlemediklerim' deneyebilirsin.");
       return;
     }
     customIds = picks.map(p => p.id);
     render();
-    appendMsg("bot", `${picks.length} öneri buldum ve ana vitrini güncelledim. Fragman için karta tıkla:`, picks);
+    appendMsg("bot", `${picks.length} eşleşme buldum ve vitrini güncelledim. Fragman için karta tıkla:`, picks);
   }
 
   document.getElementById("openBotBtn").onclick = () => {
     botDrawer.classList.toggle("open");
     if (!botMessages.children.length) {
-      appendMsg("bot", "Selam! İstediğin türü, yılı veya 'dizi / izlemediklerim' yaz; sana katalogdan film/dizi bulayım.");
+      appendMsg("bot", "Selam! Tür, yıl, IMDb puanı veya 'fragmanı hazır / izlemediklerim' yaz; sana en uygun listeyi çıkarayım.");
     }
     botInput.focus();
   };
   document.getElementById("closeBotBtn").onclick = () => botDrawer.classList.remove("open");
   document.getElementById("resetGridBtn").onclick = () => { customIds = null; q.value = ""; render(); };
+  document.getElementById("randomPickBtn").onclick = () => {
+    const readyPool = items.filter(hasTrailer);
+    const pick = (readyPool.length ? readyPool : items)[Math.floor(Math.random() * (readyPool.length ? readyPool.length : items.length))];
+    appendMsg("user", "Kararsızım, bir şey seç");
+    appendMsg("bot", `Senin için ${pick.title} (${pick.year}) seçtim.`, [pick]);
+    openItemModal(pick);
+  };
   document.querySelectorAll("#botPrompts button").forEach(b => { b.onclick = () => handleBotQuery(b.dataset.prompt); });
   botForm.onsubmit = e => { e.preventDefault(); const v = botInput.value; botInput.value = ""; handleBotQuery(v); };
 
