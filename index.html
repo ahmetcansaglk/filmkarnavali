@@ -44,4 +44,214 @@
     .watched-badge{color:var(--ok);font-weight:600}
     .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
     .modal.open{display:flex}
-    .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh
+    .box{background:var(--card);border:1px solid #2b354a;border-radius:14px;max-width:880px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+    iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+    .eps{display:flex;gap:8px;flex-wrap:wrap}
+    button,.ext-btn{background:#1f2738;color:var(--text);border:1px solid #323f59;padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
+    button.active{background:var(--accent);border-color:var(--accent)}
+    button.watched{border-color:rgba(34,197,94,.65)}
+    .imdb-btn{background:var(--imdb);color:#0b0e14;border-color:var(--imdb);font-weight:800}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .sub{color:var(--muted);font-size:.9rem;margin-top:8px}
+    .modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .empty{color:var(--muted);padding:32px 0;text-align:center;grid-column:1/-1}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">
+    <svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 10 L20 38 L80 38 Z" fill="#e50914"/>
+      <path d="M50 10 L35 38 L65 38 Z" fill="#facc15"/>
+      <rect x="24" y="38" width="52" height="18" rx="4" fill="#141a26" stroke="#e50914" stroke-width="2.5"/>
+      <circle cx="38" cy="47" r="4" fill="#facc15"/>
+      <circle cx="62" cy="47" r="4" fill="#facc15"/>
+      <path d="M14 66 Q50 52 86 66 Q76 88 50 82 Q24 88 14 66 Z" fill="#0b0e14" stroke="#facc15" stroke-width="2.8"/>
+      <circle cx="28" cy="69" r="3" fill="#eef2f7"/>
+      <circle cx="43" cy="70" r="3" fill="#eef2f7"/>
+      <circle cx="57" cy="70" r="3" fill="#eef2f7"/>
+      <circle cx="72" cy="69" r="3" fill="#eef2f7"/>
+    </svg>
+    <div class="logo-text">
+      <div class="logo-title">Film<span>Karnavalı</span></div>
+      <div class="logo-sub">Film &amp; Dizi Dünyası</div>
+    </div>
+  </a>
+  <input id="q" type="search" placeholder="Film, dizi veya tür ara...">
+</header>
+<main>
+  <div class="toolbar">
+    <div class="filters" id="typeFilters">
+      <button class="chip active" data-type="all">Tümü</button>
+      <button class="chip" data-type="Film">Filmler</button>
+      <button class="chip" data-type="Dizi">Diziler</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="genreSelect"><option value="all">Tüm Türler</option></select>
+      <select id="sortSelect">
+        <option value="default">Sıralama: Varsayılan</option>
+        <option value="imdb">IMDb (Yüksek → Düşük)</option>
+        <option value="year">Yıl (Yeni → Eski)</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="top">
+      <div>
+        <strong id="mTitle" style="font-size:1.1rem;"></strong>
+        <div class="sub" id="mMeta"></div>
+      </div>
+      <button id="closeBtn" type="button">Kapat</button>
+    </div>
+    <iframe id="player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="modal-footer">
+      <div class="eps" id="eps"></div>
+      <div class="footer-actions">
+        <a class="ext-btn imdb-btn" id="imdbLink" href="#" target="_blank" rel="noopener">IMDb ↗</a>
+        <a class="ext-btn" id="externalWatch" href="#" target="_blank" rel="noopener">YouTube'da İzle ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="catalog-data" type="application/json">
+[
+  {"id":"dune-messiah","title":"Dune: Messiah","label":"DUNE 3","grad":"linear-gradient(135deg,#6b3a16,#140b05)","poster":"dune-messiah.jpg","type":"Film","genre":"Bilim Kurgu","year":2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Dune%20Messiah","eps":[{"id":"dm-1","label":"Fragman","vid":"FzXx-QQTPu0"}]},
+  {"id":"avengers-doomsday","title":"Avengers: Doomsday","label":"DOOMSDAY","grad":"linear-gradient(135deg,#1d4ed8,#091024)","poster":"avengers-doomsday.jpg","type":"Film","genre":"Aksiyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/title/tt21357150/","eps":[{"id":"ad-1","label":"Fragman","vid":"Wb8Tq_HD4E8"}]},
+  {"id":"spider-man-bnd","title":"Spider-Man: Brand New Day","label":"SPIDER-MAN","grad":"linear-gradient(135deg,#991b1b,#190707)","poster":"spider-man-brand-new-day.jpg","type":"Film","genre":"Aksiyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/title/tt22084616/","eps":[{"id":"sm-1","label":"Fragman","vid":"62bIsvRcPv0"}]},
+  {"id":"project-hail-mary","title":"Project Hail Mary","label":"HAIL MARY","grad":"linear-gradient(135deg,#0f766e,#061c1a)","poster":"project-hail-mary.jpg","type":"Film","genre":"Bilim Kurgu","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/title/tt12042730/","eps":[{"id":"phm-1","label":"Fragman","vid":""}]},
+  {"id":"mandalorian-grogu","title":"The Mandalorian & Grogu","label":"MANDALORIAN","grad":"linear-gradient(135deg,#78350f,#180c04)","poster":"the-mandalorian-grogu.jpg","type":"Film","genre":"Bilim Kurgu","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/title/tt30827195/","eps":[{"id":"mg-1","label":"Fragman","vid":""}]},
+  {"id":"hotd-s3","title":"House of the Dragon","label":"HOTD S3","grad":"linear-gradient(135deg,#7f1d1d,#140606)","poster":"house-of-the-dragon.jpg","type":"Dizi","genre":"Fantastik","year:2027,"imdb":8.4,"imdbUrl":"https://www.imdb.com/title/tt11198330/","eps":[{"id":"hotd-1","label":"Fragman","vid":""}]},
+  {"id":"the-beekeeper-2","title":"The Beekeeper 2","label":"BEEKEEPER 2","grad":"linear-gradient(135deg,#78350f,#1c1917)","poster":"the-beekeeper-2.jpg","type":"Film","genre":"Aksiyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=The%20Beekeeper%202","eps":[{"id":"bk2-1","label":"Fragman","vid":""}]},
+  {"id":"ice-age-boiling-point","title":"Ice Age: Boiling Point","label":"ICE AGE","grad":"linear-gradient(135deg,#0284c7,#082f49)","poster":"ice-age-boiling-point.jpg","type":"Film","genre":"Animasyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Ice%20Age%20Boiling%20Point","eps":[{"id":"ia-1","label":"Fragman","vid":""}]},
+  {"id":"narnia-magicians-nephew","title":"Narnia: The Magician's Nephew","label":"NARNIA","grad":"linear-gradient(135deg,#334155,#0f172a)","poster":"narnia.jpg","type":"Film","genre":"Fantastik","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Narnia%20The%20Magician%27s%20Nephew","eps":[{"id":"nar-1","label":"Fragman","vid":""}]},
+  {"id":"sonic-4","title":"Sonic the Hedgehog 4","label":"SONIC 4","grad":"linear-gradient(135deg,#1d4ed8,#091024)","poster":"sonic-4.jpg","type":"Film","genre":"Aksiyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Sonic%20the%20Hedgehog%204","eps":[{"id":"son4-1","label":"Fragman","vid":""}]},
+  {"id":"legend-of-zelda","title":"The Legend of Zelda","label":"ZELDA","grad":"linear-gradient(135deg,#15803d,#052e16)","poster":"legend-of-zelda.jpg","type":"Film","genre":"Fantastik","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=The%20Legend%20of%20Zelda%202027","eps":[{"id":"zld-1","label":"Fragman","vid":""}]},
+  {"id":"shrek-5","title":"Shrek 5","label":"SHREK 5","grad":"linear-gradient(135deg,#4d7c0f,#1a2e05)","poster":"shrek-5.jpg","type":"Film","genre":"Animasyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Shrek%205","eps":[{"id":"shr5-1","label":"Fragman","vid":""}]},
+  {"id":"man-of-tomorrow","title":"Man of Tomorrow","label":"MAN OF TOMORROW","grad":"linear-gradient(135deg,#1e40af,#7f1d1d)","poster":"man-of-tomorrow.jpg","type":"Film","genre":"Bilim Kurgu","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Man%20of%20Tomorrow%202027","eps":[{"id":"mot-1","label":"Fragman","vid":""}]},
+  {"id":"minecraft-movie-squared","title":"A Minecraft Movie Squared","label":"MINECRAFT 2","grad":"linear-gradient(135deg,#166534,#14532d)","poster":"minecraft-2.jpg","type":"Film","genre":"Macera","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Minecraft%20Movie%202","eps":[{"id":"mc2-1","label":"Fragman","vid":""}]},
+  {"id":"a-quiet-place-3","title":"A Quiet Place Part III","label":"QUIET PLACE 3","grad":"linear-gradient(135deg,#475569,#020617)","poster":"quiet-place-3.jpg","type":"Film","genre":"Korku","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=A%20Quiet%20Place%20Part%20III","eps":[{"id":"aqp3-1","label":"Fragman","vid":""}]},
+  {"id":"the-simpsons-movie-2","title":"The Simpsons vs. the Future","label":"SIMPSONS","grad":"linear-gradient(135deg,#eab308,#713f12)","poster":"simpsons-movie.jpg","type":"Film","genre":"Animasyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=The%20Simpsons%20Movie%202","eps":[{"id":"simp-1","label":"Fragman","vid":""}]},
+  {"id":"the-conjuring-first-communion","title":"The Conjuring: First Communion","label":"CONJURING","grad":"linear-gradient(135deg,#581c87,#09090b)","poster":"conjuring.jpg","type":"Film","genre":"Korku","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=The%20Conjuring%20First%20Communion","eps":[{"id":"cnj-1","label":"Fragman","vid":""}]},
+  {"id":"lotr-hunt-for-gollum","title":"LOTR: The Hunt for Gollum","label":"GOLLUM","grad":"linear-gradient(135deg,#3f3f46,#09090b)","poster":"lotr-hunt-for-gollum.jpg","type":"Film","genre":"Fantastik","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=The%20Lord%20of%20the%20Rings%20The%20Hunt%20for%20Gollum","eps":[{"id":"lotr-1","label":"Fragman","vid":""}]},
+  {"id":"gatto-2027","title":"Gatto","label":"GATTO","grad":"linear-gradient(135deg,#334155,#0f172a)","poster":"gatto.jpg","type":"Film","genre":"Animasyon","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Gatto%202027","eps":[{"id":"gatto-1","label":"Fragman","vid":""}]},
+  {"id":"godzilla-kong-supernova","title":"Godzilla x Kong: Supernova","label":"SUPERNOVA","grad":"linear-gradient(135deg,#0f766e,#061c1a)","poster":"godzilla-kong-supernova.jpg","type":"Film","genre":"Bilim Kurgu","year:2027,"imdb":0,"imdbUrl":"https://www.imdb.com/find/?q=Godzilla%20x%20Kong%20Supernova","eps":[{"id":"gks-1","label":"Fragman","vid":""}]},
+  {"id":"dune-part-two","title":"Dune: Part Two","label":"DUNE 2","grad":"linear-gradient(135deg,#4a2c14,#120c08)","poster":"dune-part-two.jpg","type":"Film","genre":"Bilim Kurgu","year:2024,"imdb":8.5,"imdbUrl":"https://www.imdb.com/title/tt15239678/","eps":[{"id":"d2-1","label":"Fragman","vid":"Way9Dexny3w"}]},
+  {"id":"oppenheimer","title":"Oppenheimer","label":"OPPENHEIMER","grad":"linear-gradient(135deg,#5a2614,#140b08)","poster":"oppenheimer.jpg","type":"Film","genre":"Biyografi","year:2023,"imdb":8.3,"imdbUrl":"https://www.imdb.com/title/tt15398776/","eps":[{"id":"opp-1","label":"Fragman","vid":"uYPbbksJxIg"}]},
+  {"id":"the-batman","title":"The Batman","label":"BATMAN","grad":"linear-gradient(135deg,#2c1e40,#0c0912)","poster":"batman.jpg","type":"Film","genre":"Aksiyon","year:2022,"imdb":7.8,"imdbUrl":"https://www.imdb.com/title/tt1877830/","eps":[{"id":"bat-1","label":"Fragman","vid":"mqqft2x_Aa4"}]},
+  {"id":"severance","title":"Severance","label":"SEVERANCE","grad":"linear-gradient(135deg,#184859,#091418)","poster":"severance.jpg","type":"Dizi","genre":"Bilim Kurgu","year:2025,"imdb":8.7,"imdbUrl":"https://www.imdb.com/title/tt11280740/","eps":[{"id":"sev-1","label":"S01E01","vid":"xEQP4VVuyrY"},{"id":"sev-2","label":"S01E02","vid":"xEQP4VVuyrY"}]},
+  {"id":"the-last-of-us","title":"The Last of Us","label":"TLOU","grad":"linear-gradient(135deg,#234a2d,#0b140d)","poster":"tlou.jpg","type":"Dizi","genre":"Dram","year:2025,"imdb":8.7,"imdbUrl":"https://www.imdb.com/title/tt3581920/","eps":[{"id":"tlou-1","label":"S01E01","vid":"uLtkt8BonwM"},{"id":"tlou-2","label":"S01E02","vid":"uLtkt8BonwM"}]},
+  {"id":"shogun","title":"Shōgun","label":"SHOGUN","grad":"linear-gradient(135deg,#5e1d2c,#17080c)","poster":"shogun.jpg","type":"Dizi","genre":"Tarih","year:2024,"imdb":8.6,"imdbUrl":"https://www.imdb.com/title/tt2788316/","eps":[{"id":"sho-1","label":"Fragman","vid":"H7dZ-dsaaMF"}]},
+  {"id":"interstellar","title":"Interstellar","label":"INTERSTELLAR","grad":"linear-gradient(135deg,#1d3557,#090d16)","poster":"interstellar.jpg","type":"Film","genre":"Bilim Kurgu","year:2014,"imdb:8.7,"imdbUrl":"https://www.imdb.com/title/tt0816692/","eps":[{"id":"inter-1","label":"Fragman","vid":"zSWdZVtXT7E"}]},
+  {"id":"inception","title":"Inception","label":"INCEPTION","grad":"linear-gradient(135deg,#3a2d4d,#0d0b14)","poster":"inception.jpg","type":"Film","genre":"Bilim Kurgu","year:2010,"imdb:8.8,"imdbUrl":"https://www.imdb.com/title/tt1375666/","eps":[{"id":"inc-1","label":"Fragman","vid":"YoHD9XEInc0"}]},
+  {"id":"the-dark-knight","title":"The Dark Knight","label":"DARK KNIGHT","grad":"linear-gradient(135deg,#24303c,#0a0d12)","poster":"dark-knight.jpg","type":"Film","genre":"Aksiyon","year:2008,"imdb":9.0,"imdbUrl":"https://www.imdb.com/title/tt0468569/","eps":[{"id":"tdk-1","label":"Fragman","vid":"EXeTwQWrcwY"}]},
+  {"id":"breaking-bad","title":"Breaking Bad","label":"BREAKING BAD","grad":"linear-gradient(135deg,#1f4d36,#09140e)","poster":"breaking-bad.jpg","type":"Dizi","genre":"Dram","year:2008,"imdb":9.5,"imdbUrl":"https://www.imdb.com/title/tt0903747/","eps":[{"id":"bb-1","label":"Fragman","vid":"HhesaQXLuRY"}]},
+  {"id":"dark","title":"Dark","label":"DARK","grad":"linear-gradient(135deg,#3b2f1e,#110d07)","poster":"dark.jpg","type":"Dizi","genre":"Gizem","year:2017,"imdb":8.7,"imdbUrl":"https://www.imdb.com/title/tt5753856/","eps":[{"id":"dark-1","label":"Fragman","vid":"rrwycJ08PSA"}]},
+  {"id":"silo","title":"Silo","label":"SILO","grad":"linear-gradient(135deg,#2f3e46,#0c1114)","poster":"silo.jpg","type":"Dizi","genre":"Bilim Kurgu","year:2023,"imdb":8.1,"imdbUrl":"https://www.imdb.com/title/tt14688458/","eps":[{"id":"silo-1","label":"Fragman","vid":"8ZYhuvIv16A"}]}
+]
+</script>
+<script>
+(function(){
+  const grid = document.getElementById("grid");
+  const q = document.getElementById("q");
+  const genreSelect = document.getElementById("genreSelect");
+  const sortSelect = document.getElementById("sortSelect");
+  const modal = document.getElementById("modal");
+  const player = document.getElementById("player");
+  const epsEl = document.getElementById("eps");
+  const externalWatch = document.getElementById("externalWatch");
+  const imdbLink = document.getElementById("imdbLink");
+
+  let items = [];
+  try {
+    items = JSON.parse(document.getElementById("catalog-data").textContent || "[]");
+  } catch (err) {
+    grid.innerHTML = '<div class="empty" style="color:#ff6b72;">Veri okunamadı: ' + err.message + '</div>';
+    return;
+  }
+
+  const WATCH_KEY = "filmkarnavali_watched_v1";
+  let watched = {};
+  try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
+
+  let activeType = "all", activeGenre = "all", activeSort = "default";
+  [...new Set(items.map(i => i.genre))].forEach(g => {
+    const o = document.createElement("option");
+    o.value = g; o.textContent = g;
+    genreSelect.appendChild(o);
+  });
+
+  const getWatchedCount = it => (it.eps || []).filter(ep => (watched[it.id] || {})[ep.id]).length;
+
+  function render(){
+    const term = q.value.toLowerCase().trim();
+    let list = items.filter(i =>
+      (activeType === "all" || i.type === activeType) &&
+      (activeGenre === "all" || i.genre === activeGenre) &&
+      (!term || i.title.toLowerCase().includes(term) || i.genre.toLowerCase().includes(term) || i.type.toLowerCase().includes(term))
+    );
+    if (activeSort === "imdb") list = [...list].sort((a,b) => (b.imdb || 0) - (a.imdb || 0));
+    if (activeSort === "year") list = [...list].sort((a,b) => (b.year || 0) - (a.year || 0));
+
+    grid.innerHTML = list.length ? list.map(it => {
+      const eps = it.eps || [];
+      const done = getWatchedCount(it), total = eps.length;
+      const badge = done ? `<span class="watched-badge">${done}/${total} izlendi</span>` : `<span>${it.genre}</span>`;
+      return `<div class="card" data-id="${it.id}"><div class="poster-box" style="background:${it.grad}"><span class="fallback-label">${it.label}</span><img src="${it.poster}" alt="${it.title}" onload="this.previousElementSibling.style.display='none'" onerror="this.classList.add('hidden')"></div><div class="p"><div class="title">${it.title}</div><div class="meta"><span>${it.type} • ${it.year}${it.imdb ? ` • IMDb ${it.imdb}` : ""}</span>${badge}</div></div></div>`;
+    }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
+  }
+
+  function selectEpisode(it, epId){
+    const eps = it.eps || [];
+    const ep = eps.find(e => e.id === epId) || eps[0] || { id:"default", label:"Fragman", vid:"" };
+    externalWatch.href = ep.vid ? `https://www.youtube.com/watch?v=${ep.vid}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
+    player.src = ep.vid ? `https://www.youtube-nocookie.com/embed/${ep.vid}` : "";
+    watched[it.id] = { ...(watched[it.id] || {}), [ep.id]: true };
+    try { localStorage.setItem(WATCH_KEY, JSON.stringify(watched)); } catch {}
+    epsEl.innerHTML = "";
+    eps.forEach(e => {
+      const b = document.createElement("button"); b.type = "button";
+      const ok = Boolean((watched[it.id] || {})[e.id]);
+      b.textContent = ok ? `${e.label} ✓` : e.label;
+      if (e.id === ep.id) b.classList.add("active");
+      if (ok) b.classList.add("watched");
+      b.onclick = () => selectEpisode(it, e.id);
+      epsEl.appendChild(b);
+    });
+    render();
+  }
+
+  grid.onclick = e => {
+    const card = e.target.closest(".card"); if (!card) return;
+    const it = items.find(x => x.id === card.dataset.id); if (!it) return;
+    document.getElementById("mTitle").textContent = `${it.title} (${it.year})`;
+    document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : ""}`;
+    imdbLink.href = it.imdbUrl || `https://www.imdb.com/find/?q=${encodeURIComponent(it.title)}`;
+    const eps = it.eps || [];
+    const next = eps.find(ep => !(watched[it.id] || {})[ep.id]) || eps[0];
+    selectEpisode(it, next ? next.id : "");
+    modal.classList.add("open");
+  };
+
+  document.querySelectorAll("#typeFilters .chip").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#typeFilters .chip").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeType = btn.dataset.type;
+      render();
+    };
+  });
+
+  genreSelect.onchange = () => { activeGenre = genreSelect.value; render(); };
+  sortSelect.onchange = () => { activeSort = sortSelect.value; render(); };
+  q.oninput = render;
+  document.getElementById("closeBtn").onclick = () => { modal.classList.remove("open"); player.src = ""; };
+  modal.onclick = e => { if (e.target === modal) { modal.classList.remove("open"); player.src = ""; } };
+  render();
+})();
+</script>
+</body>
+</html>
