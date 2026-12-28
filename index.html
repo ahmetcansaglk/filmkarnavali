@@ -231,7 +231,7 @@
   let watched = {};
   try { watched = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch {}
 
-  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null;
+  let activeType = "all", activeGenre = "all", activeSort = "default", customIds = null, currentModalItem = null, currentEpId = "";
   [...new Set(items.map(i => i.genre))].forEach(g => {
     const o = document.createElement("option");
     o.value = g; o.textContent = g;
@@ -279,8 +279,7 @@
     document.getElementById("mMeta").textContent = `${it.type} • ${it.genre}${it.imdb ? ` • IMDb ${it.imdb}` : ""} • ${hasTrailer(it) ? "Fragman hazır" : "Resmi fragman bekleniyor"}`;
     imdbLink.href = it.imdbUrl || `https://www.imdb.com/find/?q=${encodeURIComponent(it.title)}`;
     const eps = it.eps || [];
-    const next = eps.find(ep => !(watched[it.id] || {})[ep.id]) || eps[0];
-    selectEpisode(it, next ? next.id : "", true);
+    selectEpisode(it, eps[0] ? eps[0].id : "");
     renderSimilar(it);
     syncWatchedBtn(it);
     modal.classList.add("open");
@@ -305,28 +304,29 @@
     }).join("") : '<div class="empty">İçerik bulunamadı.</div>';
   }
 
-  function selectEpisode(it, epId, autoMarkWatched = false){
+  function renderEpisodes(it){
     const eps = it.eps || [];
-    const ep = eps.find(e => e.id === epId) || eps[0] || { id:"default", label:"Fragman", vid:"" };
-    const { id, start } = parseVid(ep.vid);
-    externalWatch.href = id ? `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
-    player.src = id ? `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ""}` : "";
-    if (autoMarkWatched) {
-      watched[it.id] = { ...(watched[it.id] || {}), [ep.id]: true };
-      saveWatched();
-    }
     epsEl.innerHTML = "";
     eps.forEach(e => {
       const b = document.createElement("button"); b.type = "button";
       const ok = Boolean((watched[it.id] || {})[e.id]);
       b.textContent = ok ? `${e.label} ✓` : e.label;
-      if (e.id === ep.id) b.classList.add("active");
+      if (e.id === currentEpId) b.classList.add("active");
       if (ok) b.classList.add("watched");
-      b.onclick = () => selectEpisode(it, e.id, true);
+      b.onclick = () => selectEpisode(it, e.id);
       epsEl.appendChild(b);
     });
+  }
+
+  function selectEpisode(it, epId){
+    const eps = it.eps || [];
+    const ep = eps.find(e => e.id === epId) || eps[0] || { id:"default", label:"Fragman", vid:"" };
+    currentEpId = ep.id;
+    const { id, start } = parseVid(ep.vid);
+    externalWatch.href = id ? `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(it.title + " trailer")}`;
+    player.src = id ? `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ""}` : "";
+    renderEpisodes(it);
     syncWatchedBtn(it);
-    render();
   }
 
   unwatchBtn.onclick = () => {
@@ -338,13 +338,13 @@
     } else {
       const map = {};
       (it.eps || []).forEach(ep => { map[ep.id] = true; });
+      if (!Object.keys(map).length) map[currentEpId || "default"] = true;
       watched[it.id] = map;
     }
     saveWatched();
     syncWatchedBtn(it);
-    const activeBtn = epsEl.querySelector("button.active");
-    const activeEpId = activeBtn ? (it.eps || [])[Array.from(epsEl.children).indexOf(activeBtn)]?.id : "";
-    selectEpisode(it, activeEpId || ((it.eps || [])[0]?.id || ""), false);
+    renderEpisodes(it);
+    render();
   };
 
   grid.onclick = e => {
